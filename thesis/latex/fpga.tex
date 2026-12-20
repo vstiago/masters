@@ -1,0 +1,137 @@
+\chapter{\textit{Hardware} Reconfigurável}
+\label{cap:fpga}
+
+É possível definir as arquiteturas de computação de acordo com seu grau de flexibilidade, partindo de algoritmos funcionando totalmente em \textit{hardware} (ASIC), passando por \textit{hardware} reconfigurável, soluções mistas de \textit{hardware} e \textit{software}, processadores de sinal digital (do inglês \textit{Digital Signal Processor} - DSP), até chegar a sistemas em \textit{software} desenvolvidos para arquiteturas físicas de propósito geral (arquitetura de von Neumann), variando em flexibilidade e desempenho como mostra a Figura~\ref{fig:desempenho_flexibilidade} \cite{Gois2011}.
+
+\begin{figure}%
+\center
+\includegraphics[width=.50\columnwidth]{./figuras/fpga_big.png}%
+\caption{Relação entre desempenho e flexibilidade.}%
+\label{fig:desempenho_flexibilidade}%
+\end{figure}
+
+O conceito de \textit{hardware} reconfigurável surgiu inicialmente com os PLD e CPLD, eram matrizes de portas lógicas que podiam ser configuradas para gerar diferentes equações lógicas. Porém estes não permitiam criar operações complexas, pois faltava praticidade nas conexões, nesse contexto surgiram os FPGAs.
+
+\section{\textit{Field-Programmable Gate Array}}
+
+Um FPGA é um circuito integrado cuja funcionalidade pode ser programada pelo usuário final. A configuração, normalmente, é feita usando uma linguagem de descrição de \textit{hardware}, tais como Verilog ou VHDL, similares às usadas na programação de ASICs. FPGAs podem ser configurados para emular qualquer função lógica, sendo limitados apenas pelo número de blocos lógicos e conexões disponíveis, podendo ser reprogramados pelo usuário conforme a sua necessidade. A possibilidade de reprogramação torna o desenvolvimento em FPGAs mais barato quando comparado ao desenvolvimento em ASIC \cite{Bobda2007}.
+	
+O desenvolvimento de um algoritmo diretamente em \textit{hardware} permite um maior grau de paralelismo, pois operações repetitivas podem ser replicadas no \textit{hardware} e processadas simultaneamente, gerando um aumento considerável no desempenho do algoritmo, desde que essas operações sejam independentes.
+
+Um FPGA é composto por blocos de entrada e saída, que se ligam a blocos lógicos. As conexões são gerenciadas por chaves de interconexão que servem de rota entre blocos \cite{Kilts2007}.
+
+\begin{figure}%
+\center
+\includegraphics[width=.50\columnwidth]{./figuras/fpga_schematic.png}%
+\caption{Diagrama de componentes de um FPGA.}%
+\label{fig:fpga_schematic}%
+\end{figure}
+
+
+\subsubsection{Blocos lógicos}
+
+Um bloco lógico é uma memória que armazena os valores de saída para cada possível combinação de entradas, o tipo de memória e quantidade de entradas são parâmetros usados para diferenciar os FPGAs. Normalmente se usam quatro entradas com memória SRAM, EEPROM ou Flash, há também versões que são programáveis apenas uma vez usando EPROM ou CMOS. A Figura~\ref{fig:bloco_logico} esquematiza a arquitetura de um bloco lógico.
+
+\begin{figure}%
+\center
+\includegraphics[width=.60\columnwidth]{./figuras/bloco_logico.png}%
+\caption{Componentes de um bloco lógico.}%
+\label{fig:bloco_logico}%
+\end{figure}
+
+As entradas servem de endereçamento para a tabela de resposta, também chamada \textit{look-up table}. Os blocos são organizados formando uma matriz bidimensional. A Figura~\ref{fig:Logic_block_pins} ilustra a disposição dos pinos no bloco lógico.
+
+\begin{figure}%
+\center
+\includegraphics[width=.35\columnwidth]{./figuras/Logic_block_pins.png}%
+\caption{Disposição dos pinos no bloco lógico.}%
+\label{fig:Logic_block_pins}%
+\end{figure}
+
+\subsubsection{Chaves de interconexão}
+
+Nos pontos de encontro entre canais verticais e horizontais ficam as chave de interconexão. Numa arquitetura padrão a chave possui três conexões programáveis que permitem que um canal se conecte com os outros três adjacentes. Nessa topologia apenas canais adjacente podem se conectar. A Figura~\ref{fig:Switch_box} ilustra a chave de interconexão.
+
+\begin{figure}%
+\center
+\includegraphics[width=.60\columnwidth]{./figuras/Switch_box.png}%
+\caption{Chave de interconexão.}%
+\label{fig:Switch_box}%
+\end{figure}
+
+Normalmente, o roteamento em um FPGA é feito sem segmentação, cada fio se conecta somente a um bloco lógico antes de terminar em uma chave de interconexão. Ligando algumas chaves programáveis é possível criar longos caminhos que se conectam em diversos blocos lógicos.
+
+\subsubsection{Blocos de entrada e saída}
+
+Responsáveis pela comunicação com o mundo exterior localizam-se na periferia do chip e são conectados aos blocos lógicos através das chaves de interconexão. Eles podem receber dados vindos de pinos e botões na placa do FPGA, e enviar mensagens através de \textit{displays}, como também podem enviar e receber dados para periféricos via conexão serial, USB, ethernet, adicionando flexibilidade ao FPGA.
+
+\section{Gerador de números aleatórios}
+
+Devido a sua natureza não determinística, o AG necessita constantemente de números aleatórios para efetuar suas operações. Dado a quantidade de números utilizados e a frequência de atualização, é necessário um método que seja simples e possa fornecer novas entradas pseudoaleatórias de forma constante, evitando atraso no processamento. 
+
+Os principais métodos de se obter números aleatórios em \textit{hardware} são usando dados provindos de fontes externas, dados pré-armazenados em memória, e também através de relações de recorrência como o LFSR - \textit{Linear Feedback Shift Register}  \cite{LEcuyer1996}. Para essa aplicação os três métodos foram testados obtendo se uma combinação dos dois primeiros métodos.
+
+\subsection{Entrada aleatória}
+
+O sinal obtido em tempo real pode ser usado como semente ou como o próprio valor aleatório. Deve se considerar, dada uma distribuição de valores, se é possível gerar uma Função de Distribuição de Probabilidade próxima à distribuição uniforme. Também é necessário verificar se a taxa de atualização desse valor torna possível a atualização dos valores de acordo com a frequência desejada. 
+
+São comumente usados como entrada o som, luminosidade ambiente, ou a própria tensão variável na corrente alternada. O que acaba gerando a necessidade de adicionar \textit{hardware} especial para captar essas entradas, e torna o método mais interessante quando se deseja uma entrada realmente aleatória para fins estatísticos  \cite{LEcuyer1996}.
+
+\subsection{Tabela pré-calculada de números aleatórios}
+
+Armazenam-se em memória valores aleatórios pré-calculados, esses valores são lidos e conforme o tempo passa voltam a se repetir. Para obter boa eficiência e qualidade é necessário que a quantidade de valores armazenados seja grande o suficiente para que os mesmos valores não se repitam em uma mesma operação. 
+
+Para aumentar a eficiência um mesmo vetor pode ser usado para alimentar diferentes circuitos consumidores. Assim, a cada vez que o vetor for consumido por completo, os dados passaram a se repetir, mas cada valor será usado por um consumidor diferente. Essa estratégia foi usada para alimentar os diferentes operadores do AG desenvolvido.
+
+\subsection{LFSR - \textit{Linear Feedback Shift Register}}
+
+LFSR consiste em um gerador de números pseudoaleatórios muito utilizados em sistemas digitais. Em geral, o LFSR é composto por duas partes: um registrador de deslocamento e uma função de realimentação. O bit de entrada do registrador de deslocamento é uma função linear com os seus estados prévios \cite{Murase1992}.
+
+\section{Funções trigonométricas}
+
+No problema em questão, é necessário o uso da função seno para, em função do tempo e ângulo de fase, calcular o sinal gerado juntamente com a amplitude máxima. Funções trigonométricas possuem alto custo computacional, por isso uma abordagem própria para FPGAs deve ser utilizada para permitir maior desempenho. 
+
+Dos métodos existentes é possível citar a aproximação por polinômio de Taylor, o uso de uma tabela com valores pré-calculados além do método de Cordic \cite{Volder1959}. Devido ao custo computacional e simplicidade dos dados, tendo sempre precisão constante foi utilizada uma tabela de senos salva em memória \cite{Edwards2008}.
+
+\subsection{Polinômio de Taylor}
+
+Baseado no Teorema de Taylor é possível obter uma aproximação de qualquer função utilizando-se apenas de operações polinomiais simples. O polinômio de Taylor é formado pelas funções derivadas da função original e os valores da função para determinado ponto fixo.
+
+Para se calcular o valor do seno como aproximação do cálculo de uma função senoidal, usa-se a série:
+\begin{equation}
+sin(x) \approx x - \frac{1}{6} x^3 + \frac{1}{120} x^5 - \frac{1}{840} x^7
+\label{eq:serie_taylor_seno}
+\end{equation}
+calculando os quatro primeiros termos da série tem se um erro da ordem de $10^{-6}$, mas os custo computacional é alto visto que é preciso calcular termos da ordem de $x^7$, além de efetuar divisões para cada termo do somatório. Dado que o cálculo do seno seria feito para cada amostra do sinal, repetidas para cada indivíduo, isso geraria uma grande sobrecarga no processamento \cite{Edwards2008}.
+
+\subsection{Valores tabelados de seno}
+
+Salvando valores de seno em memória tem se a vantagem de conseguir rapidamente os valores necessários, a um custo computacional fixo, porém com grande consumo de espaço. O seno é usado na função de avaliação do AG, sendo esse o gargalo do sistema, o uso de memória se justifica. Dado também que a precisão é fixa o que simplifica a utilização de apenas uma tabela para a função.
+
+\subsection{Cordic}
+
+\textit{COordinate Rotation DIgital Computer} (coordenar a rotação digital do computador) é um método voltado para sistemas que não possuem \textit{hardware} dedicado à multiplicação. Utilizando uma tabela de arco-tangentes é possível através de adições e subtrações calcular com precisão os valores de seno e cosseno para todo ângulo, com precisão variando conforme a necessidade e tamanho da tabela. É um método iterativo e conforme o número de passos se obtém uma melhor aproximação, como mostra a Figura \ref{fig:cordic}.
+
+\begin{figure}%
+\center
+\includegraphics[width=.45\columnwidth]{./figuras/CORDIC.png}%
+\caption{Diagrama de iteração do algoritmo Cordic.}%
+\label{fig:cordic}%
+\end{figure}
+
+O método é muito eficiente, usado em diversos sistemas microprocessados e utiliza menos memória que a solução por valores tabelados, porém não fornece o resultado em tempo constante, necessitando vários ciclos. Isto levou a optar pelo uso de uma tabela completa \cite{Volder1959}.
+
+
+\section{Linguagem de descrição de \textit{hardware}}
+
+As técnicas tradicionais para descrever \textit{hardware}, por meio de especificação de interconexões dos elementos lógicos, tornam difícil o projeto do \textit{hardware} se este envolve grande número portas lógicas. Nesse sentido, para auxiliar a modelagem de circuitos lógicos digitais complexos, têm se utilizado linguagens de descrição de \textit{hardware} (HDLs, do inglês, \textit{Hardware Description Language}). Essas linguagens realizam a descrição dos sistemas no nível físico e comportamental, proporcionando alto nível de abstração, possibilitando ao projetista a facilidade de testar o funcionamento dos circuitos digitais por meio de simulações, para sintetizá-lo após a descrição. Existem várias linguagens de descrição de \textit{hardware}, entre as quais podem ser citadas: Verilog \cite{Palnitkar2003}, VHDL \cite{Brown2008}, SystemC \cite{Muller2003}, Handel-C \cite{Martin2001} e \textit{Bluespec System Verilog} \cite{Dave2007}. 
+
+VHDL, Linguagem de descrição de \textit{hardware} para circuitos integrados de alta velocidade, é uma linguagem de descrição de \textit{hardware} usada tanto para a programação de ASICs quanto para FPGAs. Originalmente desenvolvida por militares para facilitar a troca de informação sobre circuitos eletrônicos. Derivada da Linguagem de programação Ada, permite a criação de entidades com funcionalidade definida e descrição de entradas e saídas. O processamento ocorre dentro da unidade e é normalmente iniciado por sinais, que são gerados devido a mudanças nas entradas. Sendo uma linguagem para \textit{hardware}, permite que instruções sejam executadas simultaneamente dentro de um processo definido \cite{Ashenden2008}.
+
+A linguagem permite aos projetistas descrever o comportamento do \textit{hardware} e definir as portas de entrada e saída dos componentes, de maneira similar às linguagens de alto nível. Um projeto em VHDL é baseado em entidades, que podem representar desde uma simples porta lógica até circuitos lógicos mais complexos, com funções aritméticas e de controle de dados. 
+
+VHDL foi desenvolvida com o objetivo de simular, modelar e documentar projetos de circuitos integrados de alta velocidade. Posteriormente, recebeu a possibilidade de síntese para automatizar projetos de circuitos lógicos digitais. Contudo, para o desenvolvimento de projetos com grande número de elementos lógicos, a linguagem apresenta significativa demora na realização, uma vez que, os projetistas devem tratar de detalhes que são removidos das linguagens de alto nível. 
+ 
+\section{Considerações}
+
+Nesse capítulo foi apresentado o conceito de hardware reconfigurável enfatizando-se aspectos importantes para o projeto de um novo relé de frequência e fase por AEs. No projeto foram utilizados FPGAs da família Stratix II da Altera, apesar do relé não ser desenhado especificamente para essa família, esta foi usada como exemplo para avaliar diferentes versões do projeto. Foi utilizada a interface de desenvolvimento Quartus II e a linguagem VHDL, junto com o diagrama esquemático que permite visualizar as entidades geradas. O uso de memórias para números aleatórios e cálculo da função seno foi feito de maneira a se adequar a quantidade de memória no FPGA. A Seção~\ref{sec:util_fpga} apresenta mais detalhes da utilização do FPGA e do desenvolvimento do AE paralelizado em FPGAs.

@@ -1,0 +1,693 @@
+\chapter{Resultados Experimentais
+\label{cap:result}}
+
+Os Capítulos \ref{cap:proposta} e \ref{cap:paralelas} abordaram as técnicas propostas para o aumento da eficiência para o cálculo da energia de van de Waals utilizado em AGs para PSP. Essas técnicas foram avaliadas experimentalmente e os resultados obtidos são apresentados neste capítulo.
+
+A Seção \ref{cap:aval} apresenta a metodologia utilizada para avaliar o tempo dos experimentos e o \emph{cluster} que foi utilizado. A Seção \ref{cap:protsect} introduz as proteínas que foram utilizadas nos experimentos. As Seções \ref{cap:base}, \ref{cap:baseopt}, \ref{cap:savecpu}, \ref{cap:result-offline}, \ref{cap:lights}, \ref{cap:basempi}, \ref{cap:basempi-enviar}, \ref{cap:lc}, \ref{cap:cellmpi}, \ref{cap:cellmpiv2}, \ref{cap:lcp3} e \ref{cap:lcp4}, mostram os resultados obtidos para as técnicas ABS, ABSO, ACR, COF, LUZ, ABP-1, ABP-2, LC, LCP-1, LCP-2, LCP-3 e LCP-4, respectivamente. A Seção \ref{cap:compare} faz uma comparação entre as técnicas. A Seção~\ref{cap:result-protpred} mostra um breve resultado da técnica LCP-3 empregada no ProtPred. Por fim, a Seção \ref{cap:result:cf} apresenta as considerações finais deste capítulo.
+
+\section{Avaliação de Desempenho
+\label{cap:aval}}
+
+Esta seção aborda a metodologia adotada para a avaliação de desempenho dos experimentos realizados. Cada experimento foi repetido 100 vezes com o propósito de obter amostras significativas, do ponto de vista estatístico. Foram removidos os pontos espúrios\footnote{Pontos que estão distantes do resto dos dados, também chamados de \emph{outliers}.} que estavam fora do conjunto representado por três vezes a mais e a menos a variância da média da amostragem. Por fim, é calculada a mediana da nova amostragem, que é o valor utilizado nos resultados.
+
+Para realização desses procedimentos, utilizou-se a linguagem R, ambiente de programação científica para análise de dados e gráficos. Todo experimento executado gerou arquivos de saída contendo os tempos de execução, visto que cada arquivo de saída contém 100 linhas referente a 100 medidas de tempo diferente. Para cada experimento foi criado um \emph{script} em R capaz de ler os arquivos de saída dos experimentos, remover os pontos espúrios e gerar gráficos.
+
+A Seção \ref{tempo} explica como foi realizada a medição de tempo. A Seção \ref{cluster} faz uma apresentação do \emph{cluster} onde os experimentos foram executados. Por fim, a Seção \ref{teste} mostra uma avaliação de desempenho alcançado pelo \emph{cluster}.
+
+\subsection{Medição de Tempo
+\label{tempo}}
+
+A função de medição de tempo incorporada nos experimentos foi retirada da ferramenta de \emph{benchmark} de sistemas de arquivos IOZone \cite{Iozone2009}. Essa função é capaz de medir o tempo com precisão de picossegundos ($10^{-12}$), ideal para medir o tempo de operações rápidas, como a utilizada na Seção \ref{cap:abso} para o cálculo do tempo de execução de cada linha do algoritmo. Em todas as técnicas é utilizada a mesma estrutura para medir o tempo, que é basicamente apresentada no Algoritmo \ref{algTime}.
+
+\begin{algorithm}[h]
+\scriptsize{ \textbf{ALGORITMO} Base Experimentos
+
+\textbf{INICIO}
+
+\hspace{0.5cm} ABRIR ARQUIVO PARA ESCRITA(arq);
+
+\hspace{0.5cm} proteína = LER ARQUIVO(proteína.xyz);
+
+\hspace{0.5cm} \textbf{PARA} i \textbf{DE} 1 \textbf{ATÉ} 100 \textbf{FAÇA}
+
+    \hspace{1.0cm} tempo inicial = TEMPO AGORA();
+
+    \hspace{1.0cm} CHAMAR [ABS, ABSO, ACR, COF, LUZ, ABP-1, ABP-2, LC, LCP-1, LCP-2, LCP-3, LCP-4](proteína);
+
+    \hspace{1.0cm} tempo final = TEMPO AGORA();
+
+    \hspace{1.0cm} SALVAR NO ARQUIVO (arq) tempo final - tempo inicial;
+
+    \hspace{0.5cm} \textbf{FIM PARA}
+
+\textbf{FIM}
+
+
+\caption{Estrutura básica do algoritmo utilizado para medir o tempo dos experimentos} \label{algTime}}
+\end{algorithm}
+
+
+
+
+
+\subsection{Características do \emph{Cluster}
+\label{cluster}}
+
+Os experimentos foram executados no \emph{cluster}, com 14 nós (máquinas), pertencente ao próprio laboratório de pesquisa do grupo SEER, o LCR. Os nós são divididos em dois grupos com base nas características de cada processador. O primeiro grupo de nós (G1) é formado por 10 nós com processador \emph{AMD Dual Core 64 \textit{bits}} 2.8GHz e 4GB de memória RAM cada. O segundo grupo (G2) é formado pelos 4 nós restantes e possuem o processador \emph{Intel Core i7 64 \textit{bits}} 2.67GHz com 12GB RAM cada (Figura \ref{fotoCluster}). O processador da Intel com tecnologia \emph{i7} permite a visualização de oito núcleos pelo sistema operacional, onde quatro são núcleos físicos e os outros quatro são simulados pela tecnologia \emph{hyper threading}. O processador AMD possui apenas dois núcleos físicos. No total, o \emph{cluster} possui 52 processadores. Nos resultados obtidos pelas técnicas por MPI é considerado que é executado um processo por processador.
+
+O sistema operacional do \emph{cluster} é o GNU/Linux Ubuntu 64 com \emph{kernel} versão 2.6.26-2. Embora todos os nós tenham disco rígido, os dados são apenas armazenados no mestre (nó 1) e são compartilhados entre os nós pelo \emph{Network File System} (Linux NFS). Para garantir a eficiência do acesso ao sistema de arquivos pelos nós e pelas mensagens que são transmitidas por MPI, cada nó tem duas placas de rede onde a primeira é utilizada especificamente para o NFS e a segunda exclusivamente para mensagens em MPI. Ambas as placas de rede são conectadas em dois \emph{switches} independentes 3Com 1Gb.
+
+\begin{figure}[!htb]
+     \centering
+     \includegraphics[scale=0.7]{img/foto_cluster.pdf}
+     \caption[Imagem do \emph{cluster} com identificação dos grupos G1 e G2]{Imagem do \emph{cluster} com identificação dos grupos G1 e G2.
+     \label{fotoCluster}}
+\end{figure}
+
+
+\subsection{Teste de Desempenho
+\label{teste}}
+
+O desenvolvimento de um algoritmo paralelo que utilize passagem de mensagem pode ser impraticável se o fluxo de banda da rede é inferior ao mínimo necessário para se obter ganho de desempenho em relação a um algoritmo sequencial. Dessa forma, conhecendo o volume de dados a ser transmitido e a capacidade do desempenho da rede do \emph{cluster} é possível pré-determinar a eficiência de uma implementação paralela com passagem de mensagens, bem como a escalabilidade do algoritmo.
+
+A avaliação de desempenho da rede do \emph{cluster} foi obtida utilizando a implementação livre da biblioteca de passagem de mensagens chamada MPICH\footnote{http://www.mcs.anl.gov/research/projects/mpi/mpich1/.}. Primeiramente, foram analisadas duas maneiras de enviar dados, \emph{send} e \emph{broadcast}, para determinar a eficiência de cada uma delas. Foi verificado que o \emph{broadcast} consumiu menos tempo para enviar os dados quando utilizado para mais de dois processadores. O tempo foi medido colocando um cronômetro no início da primeira mensagem para o primeiro nó (mestre). Na medida em que os nós terminam de receber os dados, eles enviam um comando de \emph{ok} para o nó mestre. O cronômetro pára de correr quando o primeiro nó receber o \emph{ok} do último nó escravo.
+
+Para esse experimento, utilizou-se a mesma estrutura de dados criada para os algoritmos de implementações paralelas, MPI\_Pos, que representa as coordenadas dos átomos, descrito no Capítulo~\ref{cap:paralelas}. Para 2 processadores, o desempenho de ambos os métodos de comunicação são praticamente idênticos. No entanto, com o crescimento do número de processadores o método de comunicação coletiva \emph{broadcast} mostrou ser mais eficiente (Figura \ref{figMpiTest}). Dessa forma, é possível pré-determinar o custo de comunicação para proteínas de vários tamanhos e, aliado ao custo de computação de um algoritmo sequencial, pode-se encontrar a eficiência esperada.
+
+\begin{figure}
+  \centering
+  \subfigure[Para 2 processadores]{\label{abs-g1}\includegraphics[width=0.49\textwidth]{graphics/mpiTest-2proc.pdf}}
+  \subfigure[Para 8 processadores]{\label{abs-g2}\includegraphics[width=0.49\textwidth]{graphics/mpiTest-8proc.pdf}}
+  \caption{Tempo para enviar as coordenadas dos átomos.}
+  \label{figMpiTest}
+\end{figure}
+
+\section{Proteínas selecionadas
+\label{cap:protsect}}
+
+Os experimentos utilizaram estruturas terciárias e quaternárias de proteínas armazenadas no banco de dados de estruturas de proteínas, PDB. Partindo do princípio de que a quantidade de átomos da maior parte das proteínas encontradas na natureza varia entre alguns milhares de átomos até algumas centenas de milhares de átomos, foram selecionadas oito proteínas, determinada por métodos experimentais como, CRX e RNM, para cobrir a faixa de intervalo com proteínas pequenas, médias e grandes. Sendo assim, cada experimento tem a possibilidade de ser executado com oito tamanhos diferentes de entrada, dependendo do tamanho das proteínas. A proteína 1A11, com 390 átomos é a menor proteína do conjunto de proteínas selecionadas e faz um papel de limitante inferior. Enquanto que a estrutura quaternária de proteína 1HTO, com 147.900 átomos é o limitante superior para os experimentos. A Tabela \ref{tabProt} mostra o número de átomos e a principal função de cada proteína e a Figura \ref{figProteinas} mostra as estruturas de cada proteína.
+
+
+\begin{table}[h!t!]
+\caption[Tabela de proteínas selecionadas]{Tabela de proteínas selecionadas.
+\label{tabProt}}
+\begin{center}
+  \begin{tabular}{l|l|r|l}
+
+
+{\bf ID}	&	{\bf Descrição}	&	{\bf Átomos}	&	{\bf Função} \\[0.5ex] \hline\hline
+1A11 &	Acetilcolina		 &		390		&	Age como neurotransmissor \\
+1BFI &	Phosphoinositide	 &		1.753	&	Proteína reguladora \\
+1AI0 &	Insulina			 &		4.728	&	Regula a absorção de glicose \\
+4HHB &	Hemoglobina			 &		8.804	&	Transporte de oxigênio \\
+1W1I &	Célula T (cadeia 1)	 &		11.671	&	Proteína reguladora \\
+1RUZ &	Hemaglutinina		 &		22.380	&	Agrega o vírus à célula (H1 da gripe suína) \\
+2BGN &	Célula T			 &		69.448	&	Defesa do organismo \\
+1HTO &	Glutamina synthetase &		147.980	&	Metaboliza o nitrogênio \\
+
+ \end{tabular}
+\end{center}
+\end{table}
+
+
+\begin{figure}[!htb]
+     \centering
+     \fbox{\includegraphics[scale=0.86]{img/proteinas.pdf}}
+     \caption[Estruturas de proteínas selecionadas]{Estruturas de proteínas selecionadas.
+     \label{figProteinas}}
+\end{figure}
+
+\clearpage
+
+\section{Algoritmo Base Sequencial
+\label{cap:base}}
+
+Os experimentos iniciaram-se com a execução do algoritmo mais simplista para o cálculo da energia de van der Waals, o ABS. Para cada uma das proteínas selecionadas, o tempo foi medido e gerado um ponto no gráfico da Figura \ref{figAbs} utilizando um processador AMD (do agrupamento G1) e outro Intel (do agrupamento G2). Pelo fato do ABS ser um algoritmo sequencial, foi executado utilizando apenas um processador.
+
+Tanto no processador de G1 quanto no processador de G2 os resultados foram os mesmos, apesar de que em G2 o cálculo gastou menos tempo por conta das características da arquitetura do processador, tornando aproximadamente 2,5 vezes mais rápido, como mostra a Figura \ref{g1g2}. É possível notar isso observando a diferença das escalas no eixo $y$ da Figura \ref{figAbs}. Contudo, no ABS, assim como descrito na Seção \ref{cap:vdw-base}, é possível observar que houve um crescimento quadrático de acordo com o número de átomos, pois é de ordem $O(n^2)$.
+
+\begin{figure}
+  \centering
+  \subfigure[Processador de G1]{\label{abs-g1}\includegraphics[width=0.49\textwidth]{graphics/vdw.pdf}}
+  \subfigure[Processador de G2]{\label{abs-g2}\includegraphics[width=0.49\textwidth]{graphics/vdw-g2.pdf}}
+  \caption{ABS executado em dois processadores diferentes}
+  \label{figAbs}
+\end{figure}
+
+\begin{figure}[!htb]
+     \centering
+     \includegraphics[scale=0.4]{graphics/vdw-g1-vs-g2.pdf}
+     \caption[\emph{Speedup} de um processador de G2 sobre G1]{\emph{Speedup} de um processador de G1 sobre G2.
+     \label{g1g2}}
+\end{figure}
+
+
+\section{Algoritmo Base Sequencial Otimizado
+\label{cap:baseopt}}
+
+A segunda execução dos experimentos foi do ABSO (Seção \ref{cap:abso}) com o objetivo de determinar a influência da substituição do operador de potência da biblioteca matemática por composições de produtos simples. O procedimento de montagem do gráfico foi semelhante ao adotado na Seção \ref{cap:base}.
+
+Os tipos de processadores não influenciaram no ganho de desempenho obtido, pois, como é possível ver na Figura \ref{figAbso}, as curvas são semelhantes. Esse algoritmo, foi capaz de acelerar em quase 3 vezes o algoritmo do cálculo da energia de van der Waals para proteínas pequenas sem alterar sua estrutura.
+
+É interessante notar que para proteínas acima de 4000 átomos o ganho de desempenho dessa técnica é semelhante a proteínas gigantes acelerando o cálculo em 1,5 vezes. No entanto, para as proteínas pequenas o ganho de desempenho foi quase o dobro das proteínas grandes. Isso ocorre porque em proteínas pequenas a relação de esparsidade da matriz de interações é mais baixa, ou seja, do total de interação que o algoritmo tem que percorrer o cálculo da energia de van der Waals (que teve sua função de potência otimizada) é executada muito mais vezes em comparação com proteínas gigantes, na qual a maior parte do algoritmo não passa pelo trecho que foi otimizado.
+
+Foi determinado que, se fosse necessário calcular a energia de van der Waals para todas as interações de par de átomos, o \emph{speedup} utilizando a técnica ABSO seria de 8 vezes. Isso porque a substituição da função de potência por produtos simples é 80\% mais rápido. Isso significa que se essa técnica fosse empregada em um algoritmo mais eficiente do cálculo da energia de van der Waals, o ganho pode ser superior a 2,5, como obtido nos experimentos.
+
+\begin{figure}
+  \centering
+  \subfigure[Processador de G1]{\label{abs-g1}\includegraphics[width=0.49\textwidth]{graphics/vdw-opt.pdf}}
+  \subfigure[Processador de G2]{\label{abs-g2}\includegraphics[width=0.49\textwidth]{graphics/vdw-opt-g2.pdf}}
+  \caption[\emph{Speedup} de ABSO em relação ao ABS executado em dois processadores diferentes]{\emph{Speedup} de ABSO em relação ao ABS executado em dois processadores diferentes.}
+  \label{figAbso}
+\end{figure}
+
+
+\section{Aproveitamento do cálculo pela recombinação
+\label{cap:savecpu}}
+
+A técnica de ACR, Seção \ref{cap:aprovAG}, utiliza valores calculados previamente nos pais para compor a energia dos filhos, evitando que seja invocado o cálculo da energia de van der Waals. Após o cruzamento de dois indivíduos no AG, a região próxima ao ponto de corte cria um local onde o cálculo deve ser refeito. Para essa técnica, quanto mais próximo das extremidades do indivíduo for o ponto de corte melhor será a eficiência. O pior caso é quando o ponto de corte ocorre exatamente na metade do cromossomo, tendo que executar o cálculo de van der Waals para 50\% do indivíduo.
+
+É possível verificar que o \emph{overhead} adicionado nessa técnica por conta do armazenamento dos valores calculado nos pais é baixo. Tomando como exemplo a proteína 1RUZ do gráfico da Figura \ref{figAcr}, gastou-se pouco mais que 50\% do tempo do cálculo do pai para gerar o filho. A porcentagem excedente pode significar o \emph{overhead} enquanto que os 50\% se refere a parte do cálculo que precisou ser refeita.
+
+Há outro fator que é possível observar no gráfico da Figura \ref{figAcr}: quanto menor é a proteína, mais rápido é o cálculo principalmente nas regiões de pior caso, onde o ponto de corte do \emph{crossover} ocorre no meio do cromossomo. Isso ocorre porque enquanto o cálculo está sendo refeito pelo filho, este provavelmente será pai da próxima geração, portanto, deve armazenar as informações das interações que veio do pai 1, do pai 2 e também da região que está sendo calculada, aumentando o \emph{overhead}. Observando as quatro curvas das proteínas, nota-se que com o aumento do número de átomos da proteína a distância entre os pontos do eixo $y$ diminuem. Assim, mesmo utilizando proteínas maiores que 20.000 átomos, os resultados serão bem semelhantes à proteína 1RUZ.
+
+Essa técnica somente funciona quando empregada em AGs e, apesar do ganho de eficiência ser relativamente baixo, é possível reduzir o tempo total do AG pela metade considerando que a cada vez que a função for chamada, ela irá retornar o resultado na metade do tempo. Além disso, embora técnicas mais eficientes para o cálculo de van der Waals serão abordadas, a idéia de ACR pode ser utilizada para reduzir o tempo de computação de outros algoritmos aplicados à AGs.
+
+Dos dois paradigmas de uso de memória abordados na Seção \ref{cap:aprovAG}, ambos foram testados para proteínas pequenas como a 1A11 (390 átomos) e apresentaram desempenho semelhante. Assim, optou-se somente por utilizar alocação esparsa das matrizes de interação porque mesmo para a proteína relativamente pequena 1AI0, com 4.728 átomos, seriam necessários 42GB de memória RAM somente para armazenar as interações de um indivíduo, o que não é plausível do ponto de vista prático.
+
+\begin{figure}[!htb]
+     \centering
+     \includegraphics[scale=0.9]{graphics/economiaCPU.pdf}
+     \caption[Gráfico do ganho de eficiência utilizando ACR]{Gráfico do ganho de eficiência utilizando ACR.
+     \label{figAcr}}
+\end{figure}
+
+\section{Cálculo \emph{off-line}
+\label{cap:result-offline}}
+
+O método de COF, descrito na Seção \ref{cap:offline}, evita a chamada do cálculo da energia de van der Waals toda vez que o par de átomos estiver em uma distância menor que 8\AA, procurando em tabelas calculadas previamente, pelo valor mais próximo correspondente àquela interação. A precisão desse método depende da quantidade de linhas utilizadas nas tabelas.
+
+Com um maior número de linhas em cada tabela, mais preciso é o método. No entanto, isso requer mais memória e o algoritmo tende a ficar mais lento no momento de fazer buscas na tabela, apesar de utilizar tabelas indexadas e conseguir fazer a busca em $O(1)$. Isso é possível realizando a razão entre o número de linhas e a distância, retornando um índice. Em seguida, é verificado uma posição acima e outra abaixo desse índice na tabela para determinar quais valores produzem menor diferença com a distância e, por fim, é retornado o valor da energia.
+
+Para determinar a precisão desse método, foram escolhidos quatro valores para serem empregados nos experimentos: 10, 100, 1.000 e 10.000 número de linhas, com o objetivo de balancear os fatores precisão e custo computacional. A Tabela \ref{tab-cof} mostra a precisão obtida para as oito proteínas calculando $precisao=evdw/evdw_l$, onde $evdw$ é o valor da energia calculada utilizando métodos convencionais e $evdw_l$ é a energia de van de Waals calculada utilizando COF e $l=10,100,1000,10000$. Para validar os quatro tipos de precisão empregados, utilizou o \emph{student t-test}\footnote{Teste de hipóteses que segue uma distribuição de probabilidades. Na comparação de médias de dois conjuntos de dados, se a hipótese for nula significa que a diferença da média entre os dois conjuntos é zero, ou seja, não há diferença entre os dois conjuntos.} com teste de hipótese nula e intervalo de confiança de 95\%. É possível verificar que para as colunas referentes às precisões 10 e 100 a hipótese foi rejeitada porque utilizando o intervalo de confiança de 95\%, o p-valor foi menor que 0,05. Isso significa que calcular a energia de van der Waals utilizando o COF com precisão de 10 e 100 linhas nas tabelas deverá produzir resultados inconsistentes. Por outro lado, como mostrado nas colunas de precisão 1.000 e 10.000, o p-valor é maior que 0,05 e, portanto, a hipótese é aceita. Isso mostra que não há diferença em termos do valor da energia de van der Waals entre um método convencional (como um ABSO) e o COF com precisão de 1.000 ou 10.000 linhas nas tabelas. Nesse sentido, o uso do COF com precisão de 1.000 linhas será vantajoso em relação ao COF 10.000, pois além de consumir menos memória e tempo computacional deverá também produzir os mesmos resultados.
+
+A Figura \ref{figCofTodas} mostra o tempo de execução necessário para as quatro variações de precisão para oito proteínas  diferentes. O tempo computacional entre as precisões 10, 100 e 1.000 são semelhantes. Já a precisão com 10.000 linhas apresentou o pior tempo para todas as proteínas. Contando com o teste de hipótese, as precisões aceitáveis são 1.000 e 10.000, e considerando que 1.000 é mais rápido que 10.000, os gráficos da Figura \ref{figCof} foram gerados utilizando precisão 1.000.
+
+Essa técnica pode apresentar resultados melhores modificando a escala graduada de valores da precisão uniforme para uma distribuição não uniforme. Ao invés de dividir a função em 1.000 partes iguais, o gráfico da função da energia de van der Waals (Seção \ref{cap:vdw}) poderia ser dividido em 100 partes iguais, a partir do \emph{tapering off} até o contato de van der Waals. Depois, mais 100 partes entre o contato de van der Waals até uma distância de 4\AA. Por fim, de 4\AA~até o \emph{cutoff} poderia ser dividido em mais 50 partes. Isso iria garantir um valor da energia de van der Waals mais preciso. Além disso, com a redução do número de linhas de precisão, o algoritmo iria consumir menos tempo, pois como pode ser visto nos gráficos da Figura \ref{figCofTodas}, mesmo o tempo de acesso às tabelas sendo de $O(1)$, o tamanho delas influencia no tempo de computação. O gráfico da Figura \ref{figCof} mostra que o desempenho obtido em relação ao ABSO foi de aproximadamente 1,5 vezes e, especificamente para proteínas muito pequenas o ganho dessa técnica é baixo. Isso pode ocorrer pelo fato de que no COF a verificação de distância (se os átomos estão mais distante que 8\AA) é mais rápido que no ABSO, pois com os valores das energias em tabelas, se o valor não estiver na tabela é imediatamente retornado o valor zero àquela interação.
+
+Resultados bons para o valor da energia e redução de tempo computacional podem ser alcançados com essa técnica. Apesar da implementação exigir um certo esforço, é um código bem estruturado. Outra vantagem desse método é que pode ser utilizado em AGs. Em geral, a qualidade real dos indivíduos deverá depender da precisão empregada no cálculo
+
+\begin{table}[h!t!]
+\caption[Tabela de precisão por proteína]{Tabela de precisão por proteína.}
+\begin{center}
+  \begin{tabular}{c|c|c|c|c}
+Precisão        & {\bf 10}    & {\bf 100}   & {\bf 1.000}  & {\bf 10.000} \\[0.5ex] \hline\hline
+                & 0,758303845 & 0,996438292 & 0,999950889  & 1,000006801  \\
+                & 0,779396563 & 0,997213988 & 0,999534787  & 0,999504670  \\
+                & 0,789328111 & 0,997802790 & 0,999951475  & 1,000000333  \\
+                & 0,794847524 & 0,997320564 & 0,999979405  & 1,000005993  \\
+                & 0,806361564 & 0,998971186 & 0,999977819  & 0,999974502  \\
+                & 0,811558506 & 0,998668289 & 0,999978841  & 0,999997994  \\
+                & 0,810507052 & 0,998724800 & 0,999974764  & 0,999999268  \\
+                & 0,814124792 & 0,998548387 & 0,999982590  & 0,999999674  \\[0.5ex] \hline\hline
+{\bf p-valor}   & \textcolor[rgb]{0.98,0.00,0.00}{0,000000001} & \textcolor[rgb]{0.98,0.00,0.00}{0,000382647} &
+                                              0,169835700  & 0,335506200 \\
+  \end{tabular}
+\end{center}
+\label{tab-cof}
+\end{table}
+
+
+\begin{figure}
+  \centering
+  \subfigure[Comparação entre ABSO e COF executado em G1.]{\label{cof-1}
+    \includegraphics[width=0.49\textwidth]{graphics/cof-abso.pdf}}
+  \subfigure[\emph{Speedup} de COF alcançado em relação ao ABSO.]{\label{cof-2}
+    \includegraphics[width=0.49\textwidth]{graphics/abso-cof-speedup-G2.pdf}}
+  \caption{Desempenho obtido pelo método COF}
+  \label{figCof}
+\end{figure}
+
+\begin{figure}
+  \centering
+
+  \subfigure[Proteína 1A11.]{\label{cof-1} \includegraphics[width=0.49\textwidth]{graphics/cof-tempos-1a11.pdf}}
+  \subfigure[Proteína 1BFI.]{\label{cof-2} \includegraphics[width=0.49\textwidth]{graphics/cof-tempos-1bfi.pdf}}
+  \subfigure[Proteína 1AI0.]{\label{cof-3} \includegraphics[width=0.49\textwidth]{graphics/cof-tempos-1ai0.pdf}}
+  \subfigure[Proteína 4HHB.]{\label{cof-4} \includegraphics[width=0.49\textwidth]{graphics/cof-tempos-4hhb.pdf}}
+  \subfigure[Proteína 1W1I.]{\label{cof-5} \includegraphics[width=0.49\textwidth]{graphics/cof-tempos-1w1i.pdf}}
+  \subfigure[Proteína 1RUZ.]{\label{cof-6} \includegraphics[width=0.49\textwidth]{graphics/cof-tempos-1ruz.pdf}}
+  \subfigure[Proteína 2BGN.]{\label{cof-7} \includegraphics[width=0.49\textwidth]{graphics/cof-tempos-2bgn.pdf}}
+  \subfigure[Proteína 1HTO.]{\label{cof-8} \includegraphics[width=0.49\textwidth]{graphics/cof-tempos-1hto.pdf}}
+
+  \caption[Comparação do tempo computacional para quatro tipos de precisão]{Comparação do tempo computacional para quatro tipos de precisão.}
+  \label{figCofTodas}
+\end{figure}
+
+
+\clearpage
+
+\section{Método das Luzes
+\label{cap:lights}}
+
+O métodos das luzes, descrito na Seção \ref{luzes}, é o método otimizado do pacote de modelagem molecular Tinker para acelerar a computação da interação da energia de van der Waals. A eficiência desse método está restrita aos métodos de ordenação utilizados para ordenar $x,y,z$ onde sua complexidade é de $O(n log(n))$. Dessa forma, o método das luzes é mais eficiente que os algoritmos básicos, no entanto, o tempo necessário para calcular a energia aumenta quase quadraticamente de acordo com o tamanho da proteína.
+
+É possível ver no gráfico da Figura \ref{figLuz} que, apesar da curva do método das luzes ter crescimento mais sutil, ainda não seria praticável o emprego da técnica para proteínas grandes. O desempenho está relacionado ao uso de métodos de ordenação eficientes, assim, é possível paralelizar a ordenação em dois sentidos: utilizando métodos de ordenação paralelizáveis e também executar a ordenação dos vetores $x,y,z$ simultaneamente, pois são tarefas independentes. Com isso, pode-se ganhar desempenho, mas o tamanho do problema (número de átomos da proteína) estaria relacionado ao número de processadores disponíveis.
+
+O \emph{speedup} foi calculado e mostrado no gráfico da Figura \ref{figAbsoLuz}. É interessante notar que para ambos os tipos de processadores, o \emph{speedup} da proteína 1W1I (quinto ponto do gráfico) foi inferior às proteínas 1AI0 e 4HHB, que são menores. Esse experimento, em especial para a proteína 1W1I, ao invés de 100 execuções foi executado 2.000 vezes com a finalidade de gerar dados mais precisos do ponto de vista estatístico. No entanto, o resultado de 2.000 execuções foi semelhante a 100 execuções, permanecendo uma queda na curva de ambos os tipos de processadores. Isso pode ter ocorrido pelo fato da estrutura 1W1I ser uma estrutura muito compacta. Observando a reta gerada pelos três últimos pontos do gráfico, em \ref{luz-g1} a reta é descendente enquanto que em \ref{luz-g2} a reta é ascendente. Para determinar se realmente houve influência no tipo de processador empregado nessa técnica, seria necessário executar o método das luzes para proteínas com 300.000 ou mais átomos, o que ainda não é possível, pois a maior estrutura conhecida hoje tem cerca de 150.000 átomos.
+
+O ganho de desempenho dessa técnica em comparação ao ABSO foi de aproximadamente 2 vezes (Figura~\ref{figAbsoLuz}). Se considerar o impacto de modificações necessárias realizadas no ABSO para se adequar ao método das luzes, o \emph{speedup} pode ser considerado baixo. O processo de implementação exige um esforço considerável e, além disso, é um algoritmo pouco estruturado e difícil de compreender.
+
+\begin{figure}[!htb]
+     \centering
+     \includegraphics[scale=0.9]{graphics/abso-vs-luz.pdf}
+     \caption[Gráfico da comparação entre ABSO e LUZ executado em G1]{Gráfico da comparação entre ABSO e LUZ executado em G1.
+     \label{figLuz}}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \subfigure[Processador de G1]{\label{luz-g1}
+    \includegraphics[width=0.49\textwidth]{graphics/abso-vs-lights-Speedup.pdf}}
+  \subfigure[Processador de G2]{\label{luz-g2}
+    \includegraphics[width=0.49\textwidth]{graphics/abso-vs-lights-Speedup-G2.pdf}}
+  \caption[\emph{Speedup} de LUZ executado em dois processadores diferentes]{\emph{Speedup} de LUZ executado em dois processadores diferentes.}
+  \label{figAbsoLuz}
+\end{figure}
+
+\clearpage
+
+\section{Algoritmo Base MPI sem enviar átomos
+\label{cap:basempi}}
+
+O ABP-1, descrito na Seção \ref{abp-1}, calcula a energia de van der Waals utilizando o paradigma de programação por passagem de mensagens para reduzir o tempo do cálculo. Nessa técnica, é desconsiderado o tempo de enviar as coordenadas dos átomos somente para servir de referência. Esse experimento foi executado no G1 para verificar o comportamento da técnica quando utilizado um maior número de máquinas, pois G1 tem 10 máquinas e G2 tem quatro. Apesar das 10 máquinas disponíveis para realização desse experimento, optou-se por não utilizar o primeiro nó, pois ele contém toda a estrutura de controle do \emph{cluster} e caso ele parasse de responder, todos os outros 13 nós também deixariam de funcionar. Por esse motivo, os experimentos envolvendo passagem de mensagens limitou-se a utilizar 9 nós do G1, no total de 18 processadores.
+
+O gráfico da Figura \ref{figAbp1} mostra que o \emph{speedup} foi super linear para todos os tamanhos de proteínas, exceto para a 1A11, com 390 átomos, que se manteve super linear até 6 processadores (Figura \ref{abp1-e}). Com esse gráfico, pode-se concluir que para proteínas acima de cerca de 1.500 átomos, o método ABP-1 é eficiente e, apesar do gráfico mostrar apenas o máximo de 18 processadores, as linhas indicam que seria possível manter a eficiência por mais processadores, pois a comunicação é extremamente pequena em relação à computação.
+
+O fato pelo qual o \emph{speedup} foi super linear não pode ser explicado com tanta facilidade. Em geral, isso ocorre quando é utilizado um computador com menos memória que o programa exige tendo que fazer \emph{swap}. Quando esgota a memória física do computador o sistema operacional pode optar por utilizar meios de armazenamento secundários, como discos rígidos, para armazenar os dados da memória. No entanto o acesso a meios de armazenamento secundários é lento e considerando que o processador somente consegue ler dados da memória física, o sistema operacional deve gerenciar a troca dos dados entre a memória física e meios de armazenamento secundário. Assim, quando um problema é paralelizado e executado em diferentes máquinas, cada máquina possui memória própria e se por esse motivo não ocorrer \emph{swap} o \emph{speedup} poderá ser super linear, pois utilizando a memória de vários computadores não há a necessidade de fazer \emph{swap}.
+
+O ABS consome no máximo 10MB RAM para cadeias de proteínas gigantes, como a 1HTO e, considerando que cada máquina de G1 tem 4GB RAM, é descartado a possibilidade de fazer \emph{swap}. Há outras formas de se obter \emph{speedup} super linear como, por exemplo, o aproveitamento da memória \emph{cache} pelo processador, resultado da redução da quantidade de dados que transita na memória num programa paralelo. Se o volume de dados, que inicialmente permanecia na memória RAM em um programa sequencial, for dividido para a memória de vários computadores, pode ser possível que toda ou quase toda parte da memória utilizada em um computador paralelo seja ajustada ao tamanho da memória \emph{cache}, aumentando a eficiência do algoritmo devido ao fato do acesso da memória \emph{cache} ser mais veloz. Essa é uma explicação plausível para o ABP-1 ser super linear pois, considerando que cada processador de G1 tem 512KB de memória \emph{cache} e, utilizando 18 processadores totalizando 9MB de memória \emph{cache}, um programa que ocupa no máximo 10MB de memória pode ter pedaços ajustados individualmente em suas memórias \emph{caches} de cada processador, diminuindo o acesso a memória RAM.
+
+Por outro lado, o \emph{overhead} gerado pela modificação do ABS para garantir o balanceamento de carga (Seção \ref{cap:abp}) não foi perceptível aos resultados. Ao contrário disso, ele pode ter contribuído com o \emph{speedup} super linear. Isso foi testado executando a versão ABS comum e outra utilizando a mesma matriz densa de interações utilizada em ABP-1. Assim, foi comprovado que há um ganho de desempenho no cálculo da energia de van der Waals quando utilizado uma matriz densa de interações. O gráfico da Figura \ref{absAbs} mostra um pequeno ganho de desempenho de ABS utilizando a matriz densa de interações em relação a ABS utilizando a convencional matriz triangular superior de interações. Dessa forma, calculando a eficiência entre o ABS utilizando matriz densa de interações e o ABP-1, o \emph{speedup} deixa de ser super linear, exceto para os primeiros pontos da proteína com 390 átomos (Figura \ref{figAbp1e}).
+
+Em geral, a eficiência dessa técnica está relacionada ao tamanho da proteína e do número de processadores. No entanto, esse tipo de algoritmo não pode ser utilizado em metaheurísticas populacionais, como no caso de AGs. Os gráficos apresentados nesta seção servem de limitantes superiores para os resultados alcançados para ABP-2, pois no ABP-2 há comunicação com transmissão da matriz de coordenadas.
+
+\begin{figure}[!htb]
+  \centering
+  \subfigure[\emph{Speedup} alcançado com 18 processadores.]{\label{abp1-s}
+    \includegraphics[width=0.49\textwidth]{graphics/abp-1-speedup.pdf}}
+  \subfigure[Eficiência com 18 processadores.]{\label{abp1-e}
+    \includegraphics[width=0.49\textwidth]{graphics/abp-1-eficiencia.pdf}}
+  \caption[Ganho de desempenho para ABP-1 utilizando 18 processadores]{Ganho de desempenho para ABP-1 utilizando 18 processadores.}
+  \label{figAbp1}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \subfigure[\emph{Speedup} alcançado entre ABS e ABS utilizando matriz densa.]{\label{absAbs}
+    \includegraphics[width=0.49\textwidth]{graphics/vdw2-vdw-Speedup.pdf}}
+  \subfigure[Eficiência alcançada de ABP-1 em relação a ABS utilizando a mesma matriz densa de interações.]{\label{abp1Abs}
+    \includegraphics[width=0.49\textwidth]{graphics/vdw2-mpi-Speedup.pdf}}
+  \caption[Comparação de desempenho entre ABS e ABP-1 com matriz densa de interações]{Comparação de desempenho entre ABS e ABP-1 com matriz densa de interações.
+  \label{figAbp1e}}
+\end{figure}
+
+
+\section{Algoritmo Base MPI enviando átomos
+\label{cap:basempi-enviar}}
+
+Para que a técnica seja capaz de trabalhar em AGs é necessário garantir que todos os processadores tenham a informação atualizada das coordenadas $xyz$ dos átomos, pois os operadores genéticos modificam essas coordenadas o tempo todo durante o processo evolutivo (Seção \ref{abp-2}). Para um algoritmo paralelo, isso significa que antes de iniciar o cálculo da energia todos os processadores devem possuir o valor das coordenadas sendo necessária a transmissão desses dados pelo mestre.
+
+O custo de comunicação varia de acordo com o tamanho da proteína. Por exemplo, para uma proteína de tamanho médio, com 70.000 átomos o tamanho do pacote a ser enviado é de aproximadamente 900KB. Assim, deve ser levado em consideração o tempo do cálculo utilizando um algoritmo sequencial e o tempo necessário para enviar 900KB. Se o tempo de enviar 900KB para os outros nós for maior que o tempo de computação de um algoritmo sequencial, pode-se dizer que a implementação paralela não é viável para esse problema. A Seção \ref{teste} fez medições de desempenho para o problema específico de enviar átomos para justificar se é possível ou não aplicar as técnicas de ABP-2.
+
+Observando o gráfico da Figura \ref{figMpiTest} é possível verificar que o tempo necessário para enviar uma proteína com 70.000 átomos para outro processador é de aproximadamente 5 milissegundos e o tempo de computação para essa proteína é de aproximadamente 33 segundos (Tabela \ref{tab-abp2}). Nesse caso, 5 milissegundos representa uma porção insignificante no tempo do cálculo. Considerando que o tempo de comunicação cresce linear e o tempo de computação da técnica ABSO cresce quadraticamente, o tempo de transmissão das coordenadas dos átomos será cada vez mais insignificante em comparação ao tempo de computação.
+
+Por outro lado, para proteínas relativamente pequenas, como a 1A11 (Tabela \ref{tab-abp2}), o tempo de computação é próximo ao tempo de comunicação. Arredondando o tempo de computação para 1,3 milissegundos e o tempo de comunicação para 0,2 milissegundos, utilizando dois processadores haverá ganho de desempenho. Mas se utilizado 8 processadores o tempo de comunicação subiria para 1,6 milissegundos, tornando impraticável o uso desse algoritmo para esse tamanho de proteína e número de processadores. No gráfico da Figura \ref{figAbp2} há uma queda brusca na eficiência quando utilizado mais de 8 processadores.
+
+Além disso, é possível observar também que o \emph{speedup} para as proteínas menores (390, 1753, 4728 e 8804 átomos) foi mais baixo que as outras maiores devido ao alto custo da comunicação. Com isso, fica claro o efeito de Amdahl, no qual aumentando o tamanho do problema, que nesse caso é o número de átomos, o \emph{speedup} aproxima-se do \emph{speedup} perfeito.
+
+O aumento da eficiência dessa técnica está relacionado ao tamanho da proteína, do número de processadores e também do tempo que o algoritmo sequencial é capaz de resolver o mesmo problema utilizando um processador. Apesar de ser relativamente simples de implementar e aplicável em AGs, esse método traz resultados interessantes do ponto de vista de computação paralela. No entanto, mesmo com o bom \emph{speedup} alcançado, o cálculo da energia de van der Waals continuará sendo o gargalo do AG, pois tem um crescimento quadrático do tempo de computação em relação ao tamanho da proteína.
+
+
+\begin{figure}[!htb]
+  \centering
+  \subfigure[\emph{Speedup} alcançado com até 18 processadores.]{\label{abp1-s}
+    \includegraphics[width=0.49\textwidth]{graphics/abso-abp2-Speedup.pdf}}
+  \subfigure[Eficiência com até 18 processadores.]{\label{abp1-e}
+    \includegraphics[width=0.49\textwidth]{graphics/abso-abp2-Eficiencia.pdf}}
+  \caption[Ganho de desempenho para ABP-2 utilizando 18 processadores]{Ganho de desempenho para ABP-2 utilizando 18 processadores.}
+  \label{figAbp2}
+\end{figure}
+
+
+\begin{table}[h!t!]
+\caption[Tabela com o tempo de ABSO e o custo de comunicação]{Tabela com o tempo de ABSO e o custo de comunicação.}
+\begin{center}
+  \begin{tabular}{c|r|c}
+Proteína        & {\bf ABSO (s)}    & {\bf Comunicação (ms)} \\[0.5ex] \hline\hline
+1A11                &   0,001375 & 0,000214  \\
+1BFI                &   0,023645 & 0,000306  \\
+1AI0                &   0,161527 & 0,000508  \\
+4HHB                &   0,548372 & 0,000784  \\
+1W1I                &   0,962386 & 0,000979  \\
+1RUZ                &   3,502444 & 0,001705  \\
+2BGN                &  33,603360 & 0,004931  \\
+1HTO                & 152,738100 & 0,010222  \\ [0.5ex] \hline\hline
+
+  \end{tabular}
+\end{center}
+\label{tab-abp2}
+\end{table}
+
+\section{Lista de Células
+\label{cap:lc}}
+
+Até este ponto, todos os experimentos executados foram de complexidade quadrática ou subquadrática. Mesmo reduzindo o tempo de computação utilizando vários processadores, a maior parte dessa computação é desnecessária pois, como visto na Seção \ref{dynamic}, a maioria dos átomos apenas interagem com aqueles que estão na vizinhança próxima. Dessa forma, a técnica de LC traz novos resultados por conta da redução da complexidade do algoritmo para linear.
+
+O algoritmo de LC tem um \emph{overhead} adicionado pela montagem da lista de vizinhança realizado antes de iniciar a interação entre os átomos (Seção \ref{cap:celllist}). Esse \emph{overhead} foi levado em consideração no momento de gerar os resultados, pois diferentemente do uso de LC em programas de DM, onde a LC é montada apenas uma vez, em AGs, a LC é montada sempre que um indivíduo é avaliado. No entanto, o custo adicional pela montagem das células toda vez que for avaliar um indivíduo é praticamente insignificante.
+
+Isso pode ser visto no gráfico da Figura \ref{cellP}. Mesmo para a menor proteína do conjunto de proteínas selecionadas houve um pequeno ganho para a técnica de LC, pois o primeiro ponto desse gráfico está levemente acima da linha do \emph{speedup = 1}. Se fosse igual a um significaria que seriam idênticos. Nos gráficos da Figura \ref{figCellSpeedup} foram adicionados linhas de modelo para que fosse possível notar que o ganho de desempenho cresce linear de acordo com o tamanho da proteína.  Essa é uma grande vantagem da técnica de LC, visto que está utilizando apenas um processador.
+
+No gráfico da Figura \ref{figCell} é possível verificar que o tempo de execução necessário para a técnica de LC é insignificante em relação ao tempo de outros métodos. Visualizando a curva do ABS, que é utilizado na função de avaliação para o cálculo da energia de van der Waals no AG do ProtPred e também da curva do método das luzes, utilizado no Tinker, é possível notar que esses dois métodos não são adequados para serem utilizados com a maioria dos tamanhos de proteínas.
+
+O COF é um algoritmo que pode ser utilizando em qualquer um dos outros métodos, pois a estrutura do algoritmo atinge somente o trecho do algoritmo que faz a chamada para a função de van der Waals e sendo assim, pode ser utilizado também em LUZ e LC. O gráfico da Figura \ref{lccof} mostra que utilizando o COF junto com LC é possível obter um desempenho sutilmente melhor. O ganho de desempenho obtido utilizando LC + COF seria significativo se LC fosse baseado em ABS, e não em ABSO, pois em ABS é utilizado a função de potência (Seção \ref{cap:abso}). Se LC evitasse o uso dessa potência o ganho de desempenho seria melhor. No entanto, como LC já foi desenvolvido sobre o algoritmo otimizado, o ganho de desempenho para LC + COF é baixo.
+
+O algoritmo de LC reduz a complexidade de computação de $O(n^2)$ para $O(n)$. Isso pode ser visto experimentalmente por meio dos resultados obtidos nesta seção. Além disso, com uma complexidade relativamente baixa de implementar esse algoritmo é o mais promissor para ser utilizado no ProtPred (e também no Tinker). No entanto, durante o processo evolutivo de um AG são realizadas dezenas de milhares de avaliações, dependendo do tamanho da população e número de gerações. Isso significa que mesmo utilizando o algoritmo de LC para uma proteína gigante e considerando o tempo de computação de 1 segundo (Figura \ref{cellSpeedup}), o processo evolutivo total pode durar muitas horas. Nesse sentido, é interessante investigar técnicas paralelas para LC.
+
+\begin{figure}[!htb]
+  \centering
+  \subfigure[\emph{Speedup} para proteínas pequenas.]{\label{cellP}
+    \includegraphics[width=0.44\textwidth]{graphics/cell-abso-Speedup-PP.pdf}}
+  \subfigure[\emph{Speedup} para vários tamanhos de proteínas.]{\label{cellG}
+    \includegraphics[width=0.44\textwidth]{graphics/cell-abso-Speedup-PG.pdf}}
+  \caption[Ganho de desempenho para LC em relação ao ABSO]{Ganho de desempenho para LC em relação ao ABSO.}
+  \label{figCellSpeedup}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \subfigure[Gráfico da comparação do tempo de execução entre ABS, LUZ, COF e LC utilizando processador de G2.]{\label{cellSpeedup}
+    \includegraphics[width=0.49\textwidth]{graphics//abs-luz-cof-cell-G2.pdf}}
+  \subfigure[Influência do uso do COF em LC executado em G2.]{\label{lccof}
+    \includegraphics[width=0.49\textwidth]{graphics/lc-lccof-G2.pdf}}
+  \caption[Ganho de desempenho para LC]{Ganho de desempenho para LC.}
+  \label{figCell}
+\end{figure}
+
+
+
+
+\section{Lista de Células MPI sem enviar átomos %Lista de Células aplicados à AGs, por exemplo.
+\label{cap:cellmpi}}
+
+A técnica de LC reduziu significativamente o tempo do cálculo para a energia de van der Waals. A fim de conseguir calcular a energia mais rapidamente, esta seção mostra os resultados obtidos da técnica LCP-1 (Seção \ref{lcp-1}). O objetivo é conseguir os melhores resultados de paralelização para LC desconsiderando o tempo de envio dos átomos do mestre para os escravos. Assim, espera-se conseguir determinar o limitante superior de ganho de desempenho para o uso de LC com vários processadores, de forma semelhante à Seção \ref{cap:basempi}.
+
+Nessa técnica, há dois fatores que influenciam diretamente a qualidade dos resultados: (1) a forma como o mapeamento de processos é realizado e (2) o tempo de enviar os valores parciais da energia para o mestre. Observando o gráfico da Figura \ref{figLcp1Speedup} é possível notar que o ganho de desempenho foi levemente superior a cinco vezes, mesmo para as maiores proteínas. Para proteínas pequenas quase não houve ganho de desempenho.
+
+O tempo de envio de um resultado parcial do valor da energia é muito rápido. Para compor o valor da energia final o mestre deve somar os valores parciais que recebeu dos escravos. No entanto, se um dos escravos tem carga de trabalho um pouco superior aos outros escravos, o algoritmo todo é prejudicado esperando pelo resultado parcial ``atrasado''. Isso pode ocorrer em algoritmos que tenham o tempo de computação muito rápido, como no caso de LCP-1.
+
+Outro fator influente nos resultados é a forma como o mapeamento de processos é realizado. Os algoritmos de LCPs foram projetados de forma a distribuir a carga de trabalho entre os processadores pela divisão no eixo $x$ do espaço 3D. Mas, observando a Tabela \ref{tabLcp1} é possível verificar que o número de células $(n_x, n_y, n_z)$ é pequeno. Tomando como exemplo a primeira proteína dessa tabela, a quantidade máxima de processadores permitidos é três, pois se utilizado mais que isso, eles ficarão ociosos. Com 1 processador, a carga de trabalho dele é de $3  \times 2  \times 3$; com 2 processadores, a carga de trabalho do processador 1 é $2  \times 2  \times 3$ e do processador 2, $1  \times 2  \times 3$; com 3 processadores a carga de trabalho de cada um dos três processadores será de $1  \times 2  \times 3$; e por fim, com 4 ou mais processadores a carga de trabalho dos três primeiros processadores será a mesma para 3 processadores enquanto que do processador número 4 para frente a carga de trabalho será zero. Nesse sentido, o número máximo de processadores para uma proteína é do tamanho de $n_x$.
+
+A técnica de LCP-1 determinou o limitante superior que um AG poderá obter, por desconsiderar o tempo de enviar os átomos. Foi verificado que a quantidade de células ($n_x, n_y, n_z$) para uma proteína é pequena. Na Tabela \ref{tabLcp1} é possível encontrar a quantidade de células para a estrutura nativa dessas proteínas e mesmo para proteínas gigantes o número de células é pequeno. Poderia-se conseguir melhores resultados utilizando um mapeamento dos processos não somente na direção de $n_x$, mas também por $n_x, n_y$ ou por $n_x, n_y, n_z$. Dessa forma, seria possível garantir um melhor balanceamento de carga e utilizar um maior número de processadores.
+
+\begin{figure}[!htb]
+     \centering
+     \includegraphics[scale=0.9]{graphics/cellmpi-Speedup.pdf}
+     \caption[Gráfico do \emph{speedup} de LCP-1 para 5 proteínas diferentes em G1]{Gráfico do \emph{speedup} de LCP-1 para 5 proteínas diferentes em G1.
+     \label{figLcp1Speedup}}
+\end{figure}
+
+\begin{table}[h!t!]
+\caption[Tabela de dimensões do espaço para estruturas de proteínas nativa]{Tabela de dimensões do espaço para estruturas de proteínas nativa.}
+\begin{center}
+  \begin{tabular}{c|r|c}
+{\bf Proteína } & {\bf Núm. átomos}    & {\bf Células $(n_x \times n_y \times n_z)$} \\[0.5ex] \hline\hline
+1A11            & 390     & $3  \times 2  \times 3$  \\
+1BFI            & 1.753   & $4  \times 5  \times 4$  \\
+1AI0            & 4.728   & $6  \times 6  \times 5$  \\
+4HHB            & 8.804   & $8  \times 6  \times 7$  \\
+1W1I            & 11.671  & $9  \times 8  \times 8$  \\
+1RUZ            & 22.380  & $13 \times 14 \times 14$ \\
+2BGN            & 69.448  & $14 \times 14 \times 32$ \\
+1HTO            & 147.980 & $27 \times 18 \times 16$ \\
+
+  \end{tabular}
+\end{center}
+\label{tabLcp1}
+\end{table}
+
+\section{Lista de Células MPI enviando átomos
+\label{cap:cellmpiv2}}
+
+A técnica de LCP-2, descrita na Seção \ref{lcp-2}, considera o envio dos átomos do mestre aos processadores escravos para que seja adequado a trabalhar em AGs. Dessa forma, o tempo de envio dos átomos é considerado no cálculo dos resultados. Foram propostas duas formas de fazer o envio desse átomos: replicando comunicação e computação e minimizando comunicação (Seção \ref{minimiza}).
+
+Observando os gráficos da Figura \ref{figLcp2} é possível visualizar que o ganho de desempenho entre LC e os algoritmos  LCP-2a e LCP-2b não foram significativos. O melhor \emph{speedup} alcançado foi de 4 a 5 vezes para proteínas grandes. Isso ocorre porque mesmo para as proteínas grandes o tempo de comunicação é próximo ao tempo de computação pelo método de LC sequencial (Tabela \ref{tabLcp2}), pois além do tempo de enviar as coordenadas dos átomos, o mestre precisa receber os valores parciais calculados pelos escravos, aumentando o \emph{overhead} (assim como descrito na Seção \ref{cap:cellmpi}).
+
+Considerando o pequeno número de células na direção $x (n_x)$ das proteínas nativas, nos AGs, esse número também deverá ser pequeno, porque os indivíduos nos AGs possuem conformação aleatória podendo causar variações na quantidade de células. Assim, a eficiência desse método depende também do indivíduo. Embora a eficiência da técnica de LCP-2a e LCP-2b tenham várias restrições, ela ainda é capaz de reduzir o tempo do cálculo da energia de van der Waals. No entanto, com o custo de computação se aproximando do custo de comunicação, pode-se afirmar que a comunicação é o gargalo.
+
+\begin{table}[h!t!]
+\caption[Tabela do tempo de LC e tempo de transmissão]{Tabela do tempo de LC e tempo de transmissão.}
+\begin{center}
+  \begin{tabular}{r|r|r}
+{\bf Núm. átomos}  & {\bf LC (s)}    & {\bf Comunicação (ms)} \\[0.5ex] \hline\hline
+390             &   0,001115 & 0,000214  \\
+1.753           &   0,015119 & 0,000306  \\
+4.728           &   0,032576 & 0,000508  \\
+8.804           &   0,070993 & 0,000784  \\
+11.671          &   0,093590 & 0,000979  \\
+22.380          &   0,158053 & 0,001705  \\
+69.448          &   0,517549 & 0,004931  \\
+147.980         &   1,199322 & 0,010222  \\[0.5ex] \hline\hline
+
+  \end{tabular}
+\end{center}
+\label{tabLcp2}
+\end{table}
+
+\begin{figure}
+  \centering
+  \subfigure[\emph{Speedup} de LCP-2a para 5 proteínas.]{\label{lcp2a}
+    \includegraphics[width=0.49\textwidth]{graphics/cellmpi-LCP-2a.pdf}}
+  \subfigure[\emph{Speedup} de LCP-2b para 5 proteínas.]{\label{lcp2b}
+    \includegraphics[width=0.49\textwidth]{graphics/cellmpi-LCP-2b.pdf}}
+  \caption[\emph{Speedup} de LCP-2a e LCP-2b em relação a LC (executados em G1)]{\emph{Speedup} de LCP-2a e LCP-2b em relação a LC (executados em G1).}
+  \label{figLcp2}
+\end{figure}
+
+
+\section{Lista de Células e OpenMP
+\label{cap:lcp3}}
+
+A relação de custo de comunicação pelo tempo de computação das técnicas que utilizam passagem de mensagens mostrou problemas de eficiência. Portanto, para vencer esse obstáculo serão apresentados nesta seção os resultados da técnica LCP-3, descrito na Seção \ref{lcp-3}. O custo da comunicação inter-processo utilizando memória compartilhada é muito baixo em relação ao tempo de computação do método de LC, tornando viável o uso de vários processadores.
+
+Os experimentos dessa técnica foram executados no processador de G2 pelo fato de possuir 4 núcleos. Assim, para cada proteína esse método foi executado utilizando 1, 2, 3, 4, 8 e 16 processos. Esse método foi capaz de reduzir significamente o tempo de computação para todos os tamanhos de proteínas. Observando o gráfico da Figura \ref{figLcp3Speedup} é possível observar que quanto maior é a proteína melhor é a eficiência com relação ao ABSO. O terceiro ponto do gráfico, isto é, utilizando 3 processadores o método apresentou uma anormalidade para a proteína 2BGN, com 69.448 átomos, pois o ponto deveria seguir uma linha entre os pontos referente à execução com 2 e 4 processos. Isso pode ter ocorrido pelo modo como o mapeamento foi realizado. Para a proteína 1HTO, com 147.980 átomos, houve um ganho incomum no ponto 3, mas isso pode ter sido causado pelo fato do mapeamento ser feito por $n_x$ o qual contem 27 células nessa direção, ou seja, sendo múltiplo de 3 processadores pode ter se ajustado de forma a otimizar o escalonamento. Embora o processador i7 de G2 tenha apenas 4 núcleos físicos, mas que simula 8 pelo \emph{hyper threading}, mostrou ser mais eficiente utilizando 8 processos. O chaveamento entre processos nesse processador é muito veloz e, fazendo com que as proteínas 1RUZ e 2BGN com 16 processos apresentassem ganho de desempenho superior a 8 processos. Mesmo para proteínas muito pequenas o algoritmo de LCP-3 teve um ganho considerável em relação ao ABSO (Figura \ref{Lcp3G}) e à LC e LCP-2a (Figura \ref{figAbsoLuz}).
+
+No gráfico da Figura \ref{Lcp3P} é possível verificar que o primeiro ponto já inicia com aproximadamente de 2,5 vezes de ganho de desempenho. Para as proteínas maiores o \emph{speedup} permanece com crescimento linear da mesma maneira que a Figura \ref{cellG}, porém com um \emph{speedup} maior por utilizar vários processadores. Na comparação com o algoritmo padrão de LC, o \emph{speedup} foi de aproximadamente 4 vezes, ou seja, o número total de núcleos físico do processador.
+
+Os dados de LCP-2a da Figura \ref{lcp3Abp2a} foram obtidos executando de 2 a 18 processos no G2 e recolhido o melhor tempo de execução para cada proteína, para servir de referência ao LCP-3. Em relação ao LCP-2a, o algoritmo de LCP-3 foi melhor para proteínas muito pequenas enquanto que para todo o resto das proteínas o \emph{speedup} foi praticamente o mesmo. Isso mostra a eficácia do método de LCP-3, pois utilizando apenas uma máquina foi obtido o mesmo desempenho de 4 máquinas e 18 processos utilizando passagem de mensagens. Esse gráfico apresentou um pequeno pico de perda de desempenho para a proteína 1W1I, com 11.671 átomos, causado provavelmente para estrutura da topologia da proteína.
+
+O algoritmo de LCP-3 pode aumentar a eficiência do algoritmo utilizando máquinas com processamento paralelo e acesso à memória compartilhada. Esse algoritmo é relativamente simples de implementar e pode aumentar o desempenho do cálculo da energia de van der Waals em até 4 vezes em relação ao algoritmo sequencial. Com praticamente uma linha de código adicionada ao algoritmo de LC, foi transformado na sua versão paralela para memória compartilhada, o LCP-3, que é aproximadamente 450 vezes mais rápido que o ABSO. Pela alta redução do custo de comunicação com o uso de memória compartilhada, essa técnica é interessante ser utilizada em máquinas paralelas com vários núcleos ou processadores. No entanto, por uma limitação de tecnologia e custo operacional, o número de unidades de processamento de uma máquina paralela não é grande. Uma solução para isso é o uso de memória compartilhada e passagem de mensagens no qual cada uma das técnicas irá explorar de forma maximizada os recursos disponíveis.
+
+
+\begin{figure}
+  \centering
+  \subfigure[\emph{Speedup} para proteínas pequenas.]{\label{Lcp3P}
+    \includegraphics[width=0.49\textwidth]{graphics/cell-vs-abso-Speedup-G2-PP.pdf}}
+  \subfigure[\emph{Speedup} para vários tamanhos de proteínas.]{\label{Lcp3G}
+    \includegraphics[width=0.49\textwidth]{graphics/cell-vs-abso-Speedup-G2-PG.pdf}}
+  \caption[Ganho de desempenho para LCP-3 em relação ao ABSO executados no G2]{Ganho de desempenho para LCP-3 em relação ao ABSO executados no G2.}
+  \label{figLcp3AbsoSpeedup}
+\end{figure}
+
+
+\begin{figure}
+  \centering
+  \subfigure[\emph{Speedup} obtido de LCP-3 em relação a LC.]{\label{lcp3Lc}
+    \includegraphics[width=0.49\textwidth]{graphics/cell-vs-cellomp-Speedup-G2.pdf}}
+  \subfigure[\emph{Speedup} obtido de LCP-3 em relação a LCP-2a.]{\label{lcp3Abp2a}
+    \includegraphics[width=0.49\textwidth]{graphics/cellomp-vs-lcp2-Speedup-G2.pdf}}
+  \caption[Comparação do \emph{speedup} entre LCP-3 com LC e LCP-2a executados no G2]{Comparação do \emph{speedup} entre LCP-3 com LC e LCP-2a executados no G2.}
+  \label{figAbsoLuz}
+\end{figure}
+
+\begin{figure}
+     \centering
+     \includegraphics[scale=0.9]{graphics/cellOmp-Abso-Speedup.pdf}
+     \caption[Gráfico do \emph{speedup} obtido de LCP-3 em relação a ABSO utilizando G2]{Gráfico do \emph{speedup} obtido de LCP-3 em relação a ABSO utilizando G2.
+     \label{figLcp3Speedup}}
+\end{figure}
+
+\clearpage
+
+\section{Lista de Células Híbrido
+\label{cap:lcp4}}
+
+O algoritmo de LCP-4, descrito na Seção \ref{lcp-4}, é uma implementação combinada de LCP-2a e LCP-3 realizada para que seja possível explorar o paralelismo nos níveis de quantidade de máquinas paralelas e número de processadores de cada máquina paralela. Dessa forma, espera-se reduzir a comunicação na passagem de mensagens aumentando a eficiência. Nesta seção, serão mostrados os resultados obtidos para execuções no G1 e G2, pois G1 tem 10 máquinas paralelas com 2 núcleos cada e G2 tem 4 máquinas paralelas com 8 núcleos cada uma. Para cada proteína do conjunto das proteínas selecionadas, o algoritmo LCP-4 e LCP-2a foram executados utilizando 8, 16, 24 e 32 processos em G2 e 2, 4, 6, 8, 10, 12, 14, 16 e 18 processos em G1.
+
+Os gráficos da Figura \ref{figLcp4Todas} mostram o ganho de desempenho para oito proteínas utilizando o LCP-4 em relação ao algoritmo de LC comum. Foi adicionado também nesses gráficos o desempenho obtido para as técnicas LCP-2a e LCP-3 para efeito de comparação. Para proteínas muito pequenas o ganho de desempenho para as três técnicas foi baixo, pois, como descrito na Seção \ref{cap:cellmpi} o mapeamento realizado não é capaz de aproveitar todos os processadores para essas proteínas. No entanto, com o aumento do tamanho da proteína o \emph{speedup} fica cada vez melhor. Observando esses gráficos individualmente o \emph{speedup} aproximado é de 3 vezes para 1BFI e 1AI0, 4 vezes para 4HHB e 1W1I; 5 vezes para 1RUZ; 6 vezes para 2BGN e 7 vezes para 1HTO.
+
+Por outro lado, observando a Figura \ref{lcp4G1} o \emph{speedup} é em média constante de 5 vezes para G1. É interessante observar nessa figura que o modelo híbrido foi capaz de combinar o desempenho das técnicas LCP-2a e LCP-3 obtendo ganho de desempenho tanto no G1 quanto no G2. O algoritmo de LCP-3 obteve mais desempenho em G2 enquanto que o LCP-2a foi melhor em G1. Isso ocorre porque em G1 existe apenas 2 núcleos em cada máquina tornando a porção que contém OpenMP no LCP-4 menos eficiente, mas em G2 cada máquina tem 4 núcleos, privilegiando o trecho do algoritmo que utiliza OpenMP, isto é, a parte ``LCP-3'' do algoritmo de LCP-4.
+
+A aplicação do modelo híbrido é capaz de reduzir significativamente o tempo do cálculo da energia de van der Waals utilizado no ProtPred. Para efeito de comparação, a Figura \ref{lcp4Abso} mostra o ganho de desempenho de LCP-4 em relação a ABS. Isso significa que esse seria o ganho de desempenho se a técnica de LCP-4 fosse empregada na função de avaliação do AG que faz o cálculo da energia de van der Waals, ou seja, 1.500 vezes para longas cadeias de proteínas. Nesse gráfico, é possível verificar que a relação desempenho por número de átomos aumenta uma vez para cada 100 átomos da proteína. Assim, se fosse possível executar os experimentos com proteínas com um milhão de átomos o \emph{speedup} seria de aproximadamente 10.000 vezes.
+
+\begin{figure}
+  \centering
+  \subfigure[Proteína 1A11.]{\label{lcp4-1} \includegraphics[width=0.45\textwidth]{graphics/lcp4-G2-1a11.pdf}}
+  \subfigure[Proteína 1BFI.]{\label{lcp4-2} \includegraphics[width=0.45\textwidth]{graphics/lcp4-G2-1bfi.pdf}}
+  \subfigure[Proteína 1AI0.]{\label{lcp4-3} \includegraphics[width=0.45\textwidth]{graphics/lcp4-G2-1ai0.pdf}}
+  \subfigure[Proteína 4HHB.]{\label{lcp4-4} \includegraphics[width=0.45\textwidth]{graphics/lcp4-G2-4hhb.pdf}}
+  \subfigure[Proteína 1W1I.]{\label{lcp4-5} \includegraphics[width=0.45\textwidth]{graphics/lcp4-G2-1w1i.pdf}}
+  \subfigure[Proteína 1RUZ.]{\label{lcp4-6} \includegraphics[width=0.45\textwidth]{graphics/lcp4-G2-1ruz.pdf}}
+  \subfigure[Proteína 2BGN.]{\label{lcp4-7} \includegraphics[width=0.45\textwidth]{graphics/lcp4-G2-2bgn.pdf}}
+  \subfigure[Proteína 1HTO.]{\label{lcp4-8} \includegraphics[width=0.45\textwidth]{graphics/lcp4-G2-1hto.pdf}}
+  \caption[Comparação do \emph{speedup} de LCP-4, LCP-2a e LCP-3 em relação a LC para 8 proteínas executadas em G2]{Comparação do \emph{speedup} de LCP-4, LCP-2a e LCP-3 em relação a LC para 8 proteínas executadas em G2.}
+  \label{figLcp4Todas}
+\end{figure}
+
+\clearpage
+% para evitar o erro maluco de "Too many unprocessed floats". Ref: http://www.mackichan.com/index.html?techtalk/356.htm~mainFrame
+
+A técnica de algoritmos de LCP-4 pode ser mais bem aproveitada fazendo um balanceamento entre máquinas e processadores. Observando a Figura \ref{figLcp4Eficiencia} é possível verificar que apesar da técnica ter sido capaz de reduzir o tempo de computação a eficiência é baixa, pois para o G2 utilizando 32 processadores, o \emph{speedup} está longe do \emph{speedup} perfeito mesmo para vários tamanhos de proteínas, ou seja, há vários processadores ociosos. Por fim, a escolha de um método de aumento da eficiência do tempo do cálculo da energia de van der Waals deve levar em consideração o total de ganho desejado e os impactos que a técnica poderá gerar.
+
+
+
+\begin{figure}
+  \centering
+  \subfigure[Processador de G1]{\label{lcp4G1}
+    \includegraphics[width=0.49\textwidth]{graphics/lcp4-lcp2a-lcp3-Speeudp-G1.pdf}}
+  \subfigure[Processador de G2]{\label{lcp4G2}
+    \includegraphics[width=0.49\textwidth]{graphics/lcp4-lcp2a-lcp3-Speeudp-G2.pdf}}
+  \caption{\emph{Speedup} de LCP4, LCP-2a e LCP-3 em relação ao LC variando o número de átomos.}
+  \label{figLcp4Speedup}
+\end{figure}
+
+
+\begin{figure}
+  \centering
+  \subfigure[Processador de G1]{\label{lcp4EfG1}
+    \includegraphics[width=0.49\textwidth]{graphics/lcp4-Eficiencia-G1.pdf}}
+  \subfigure[Processador de G2]{\label{lcp4EfG2}
+    \includegraphics[width=0.49\textwidth]{graphics/lcp4-Eficiencia-G2.pdf}}
+  \caption{Eficiência de LCP-4 em relação ao algoritmo de LC.}
+  \label{figLcp4Eficiencia}
+\end{figure}
+
+
+
+\begin{figure}
+     \centering
+     \includegraphics[scale=0.9]{graphics/lcp4-ABSO-Speedup-G1.pdf}
+     \caption[Ganho de desempenho de LCP-4 em relação ao ABS executado em G1]{Ganho de desempenho de LCP-4 em relação ao ABS executado em G1.
+     \label{lcp4Abso}}
+\end{figure}
+
+
+
+\section{Comparação entre as técnicas
+\label{cap:compare}}
+
+Nesta seção é exibida uma relação de todas as técnicas executadas em G1 e G2 para o conjunto de proteínas selecionadas. Dessa forma, conhecendo as características das técnicas é possível antecipar algumas conclusões. O G1 foi utilizado para expressar o comportamento das técnicas utilizando muitas máquinas com pouco processador. Ao contrário disso, o G2 foi utilizado para medir a influência das técnicas utilizando poucas máquinas paralelas, mas com muitos processadores cada uma.
+
+A Figura \ref{tecnicasG1} faz um comparativo de eficiência para o G1 entre as técnicas para oito proteínas. Os valores utilizados nesse gráfico é o \emph{speedup} que cada uma das técnicas alcançou em relação ao algoritmo mais básico de todos, o ABS. Esses valores são mostrados na tabela incorporada ao gráfico. A técnica LCP-1 obteve \emph{speedup} superior para 75\% proteínas atingido um \emph{speedup} de 2.000 vezes para a proteína 1HTO. Os outros 25\% foram conseguidos pelo algoritmo ABP-1, para as menores proteínas, 1A11 e 1BFI. Embora essas técnicas tenham atingido os melhores resultados, elas serviram apenas de limitante superiores para outras técnicas, pois não podem ser aplicadas em AGs. Isso significa que houvesse uma comunicação entre mestre/escravo muito mais veloz, os algoritmos de LCP-2a ou LCP-2b poderiam atingir no máximo os resultados de LCP-1, assim como também ABP-2 pode atingir no máximo a \emph{speedup} de ABP-1. Se considerado somente as técnicas que podem ser aplicadas em AGs, o LCP-4 obteve o melhor desempenho em 7 das 8 proteínas, pois a proteína 1A11 é muito pequena para esse tipo de algoritmo.
+
+De forma semelhante, a Figura \ref{tecnicasG2} faz um comparativo de eficiência entre as técnicas executadas em G2, o \emph{speedup} mostrado na tabela de valores é calculado em relação ao ABS. É possível visualizar que o algoritmo LCP-4 possui a maior fatia de área da figura. Esse algoritmo obteve o melhor \emph{speedup} para 7 das 8 proteínas mesmo considerando as técnicas ABP-1 e LCP-1. Além disso, o LCP-4 obteve quase o dobro de desempenho obtido por LCP-1. Em segundo lugar, ficou o LCP-3 que, dentre os algoritmos que são aplicáveis à AGs, conseguiu o melhor \emph{speedup} para 75\% das proteínas. A característica principal desse algoritmo é ganho de desempenho especialmente para proteínas pequenas e médias (até 20.000 átomos) enquanto que o LCP-4 obteve os melhores resultados para as maiores proteínas. A porção do gráfico das técnicas que não utilizam LC consegue ser visualizada até proteínas de tamanho médio. Depois disso, essas técnicas são impraticáveis, considerando o tempo de computação.
+
+Por fim, os resultados experimentais revelaram que é possível reduzir significativamente o tempo do cálculo para a energia de van der Waals de várias maneiras. A escolha de uma técnica deve levar em consideração os benefícios que oferece como, por exemplo, o ganho do desempenho, facilidade de implementação, extensibilidade, portabilidade, flexibilidade, bem como outros fatores oferecidos pela configuração do ambiente de execução como, velocidade da rede de comunicação, número de máquinas, velocidade e quantidade de processador por máquina, sistema operacional e o tamanho do problema. Por esse motivo, a comparação entre as técnicas descritas nesta seção tem o objetivo de mostrar a relação do ganho de eficiência entre elas auxiliando no processo de escolha da técnica a ser implementada em um algoritmo.
+
+\clearpage
+
+\begin{figure}[!htb]
+     \centering
+     \includegraphics[scale=0.9]{graphics/t_proteinas-desempenho-GRAFICO-AREA.pdf}
+     \caption[Ganho de desempenho por técnica executado em G1]{Ganho de desempenho por técnica executado em G1.
+     \label{tecnicasG1}}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[!htb]
+     \centering
+     \includegraphics[scale=0.9]{graphics/t_proteinas-desempenho-GRAFICO-AREA-G2.pdf}
+     \caption[Ganho de desempenho por técnica executado em G2]{Ganho de desempenho por técnica executado em G2.
+     \label{tecnicasG2}}
+\end{figure}
+
+
+\section{Desempenho do ProtPred
+\label{cap:result-protpred}}
+
+Baseado nos resultados oferecidos pelas técnicas estudadas, a técnica mais promissora em termos de desempenho computacional para ser implementado no ProtPred é o algoritmo de LCP-4. Para adequar o ProtPred ao LCP-4 deve ser necessário a implementação de LCP-2a ou LCP-2b para que seja capaz de trabalhar com passagem de mensagens, bem como o LCP-3, para que faça o uso dos núcleos das máquinas pelo uso de memória compartilhada.
+
+Por outro lado, considerando que a maioria das proteínas preditas no ProtPred tem menos que 10.000 átomos e, em geral, é executado em processadores do tipo do G2, a técnica do algoritmo de LCP-3 é também uma maneira promissora de se reduzir o tempo do cálculo da energia de van der Waals. O que realmente causa uma explosão no desempenho dessas técnicas é o uso de LC, e com uso de LC no ProtPred, já haveria um ganho significativo de desempenho, pois permitiria ao ProtPred trabalhar com qualquer tamanho de proteína. No entanto, esse desempenho pode se triplicado se utilizado a implementação paralela com OpenMP sem causar esforços de implementação, o LCP-3.
+
+\subsection{Lista de Células e OpenMP}
+
+Apesar de ser possível reduzir o tempo do cálculo com LC para proteínas de qualquer tamanho, esse tempo pode significar várias horas para o ProtPred, pois nos AGs, são realizadas dezenas de milhares de avaliações durante o processo evolutivo. Assim, é interessante utilizar técnicas paralelas para que, ao invés de horas, permita a execução do processo evolutivo em minutos mesmo para proteínas não pequenas.
+
+O processo de adequação para permitir o uso de LC no ProtPred foi iniciado com a cópia do algoritmo de LC em substituição ao cálculo padrão. No entanto, a função que faz o cálculo da interação de van der Waals (Equação \ref{cap:psp:vdw}) foi mantida a mesma, pois haviam detalhes de implementação derivados do pacote Tinker que garantiam um cálculo da energia mais refinado com baixo custo computacional. Depois de adequado o cálculo da energia de van der Waals do ProtPred para utilizar o algoritmo de LC, foi adicionado o trecho que permitiria executar em paralelo utilizando memória compartilhada, ou seja, transformar o LC em LCP-3. Além de garantir um melhor desempenho, isso pôde ser realizado com um baixo nível de dificuldade de implementação.
+
+Nesse sentido, buscando antecipar os resultados pelo ProtPred, foi montada a Tabela \ref{tabProtPred} de estimativa de tempo necessário para a execução do AG utilizando uma população de 400 indivíduos e 200 gerações, resultando num total de 80 mil conformações, ou seja, durante o processo evolutivo o AG deverá chamar a função do cálculo da energia de van der Waals 80 mil vezes. Isso enfatiza mais ainda os algoritmos lentos para o cálculo da energia. Se no ProtPred a função padrão do cálculo da energia de van der Waals utiliza um algoritmo do tipo ABS, a estimativa de tempo necessário de execução é impraticável para proteínas não pequenas. Por outro lado, é possível executar o ProtPred com LCP-3 mesmo para proteínas gigantes em pouco tempo, permitindo até aumentar o número de gerações ou o tamanho da população.
+
+\begin{table}[h!t!]
+\caption[Tabela de estimativa do tempo de execução para um AG com 80 mil conformações utilizando a técnica de LCP-3]{Tabela de estimativa do tempo de execução para um AG com 80 mil conformações utilizando a técnica de LCP-3.}
+\begin{center}
+  \begin{tabular}{c|r|c|r|c}
+{\bf Proteína}  & {\bf ABS (s)} & {\bf ProtPred com ABS} & {\bf \emph{Speedup} de LCP-3} & {\bf ProtPred com LCP-3} \\[0.5ex] \hline\hline
+1A11 &	0,003867	&	5 minutos	&	7,5		&	41 segundos 	\\
+1BFI &	0,047410	&	1 hora 		&	9,2		&	7 minutos 	\\
+1AI0 &	0,276436	&	6 horas		&	23,6	&	16 minutos 	\\
+4HHB &	0,910104	&	20 horas	&	37,5	&	32 minutos 	\\
+1W1I &	1,570561	&	35 horas	&	42,1	&	50 minutos 	\\
+1RUZ &	5,557874	&	5 dias	&	128,5	&	58 minutos 	\\
+2BGN &	52,057972	&	48 dias	&	360,7	&	3 horas 	\\
+1HTO &	234,463864	&	217 dias &	700,0	&	7 horas 	\\
+  \end{tabular}
+\end{center}
+\label{tabProtPred}
+\end{table}
+
+\subsection{Resultados com o ProtPred}
+
+Alguns resultados foram obtidos experimentalmente pelo ProtPred para mostrar a eficácia do método de LCP-3. Ao invés de realizar 100 execuções para determinar cada ponto do gráfico, por se tratar de várias horas de processamento, nesse experimento utilizou 10 execuções. O gráfico da Figura \ref{protpredLcp3} mostra a explosão do tempo do cálculo do ProtPred utilizando o algoritmo padrão, tornando inadequado a execução de experimentos para proteínas maiores que 10 mil átomos. Esse gráfico mostra que os experimentos executados para os algoritmos de LC tiveram o mesmo comportamento quando utilizados em AGs, onde mesmo incrementando o tamanho da proteína o tempo de execução permanece quase o mesmo.
+
+Assim como foi descrito na Seção \ref{agpsLC}, o \emph{overhead} gerado pela montagem das células na avaliação de cada indivíduo foi insignificante, pois mesmo para proteínas muito pequenas, como a 1A11 com 390 átomos, o ProtPred com LCP-3 consumiu menos tempo que o algoritmo padrão. A Figura \ref{fig1a11Lcp3} mostra que além do desempenho significativo do ProtPred com LCP-3, a qualidade das soluções permanecem as mesmas, pois essa figura mostra que a estrutura predita da proteína 1A11 ficou semelhante a estrutura nativa apenas utilizando a energia de van de Waals.
+
+Isso foi obtido em apenas dois minutos de execução do AG e, considerando que o ProtPred é um AG do tipo \emph{full-atom ab initio}, esse tempo é consideravelmente baixo. Sem a implementação de LCP-3 no ProtPred a energia de van der Waals seria o gargalo do AG. No entanto, utilizando essa técnica o tempo do cálculo da energia de van de Waals deixa de ser o gargalo. Se considerar o tempo total de dois minutos do AG para predizer a proteína 1A11 e o tempo cálculo da energia de van der Waals para 80 mil conformações de aproximadamente 41 segundos (Tabela \ref{tabProtPred}), significa que o AG gastou o outro um minuto realizando operações do próprio AG como, por exemplo, tarefas dos operadores genéticos e leitura das configurações.
+
+Esses resultados são bem animadores para o ProtPred. A energia eletrostática poderia também ser adequada ao algoritmo de LCP-3 trazendo resultados similares da energia de van der Waals. Dessa forma, seria possível executar o ProtPred não apenas para proteínas maiores, mas também poderia ser executado muitas vezes para qualquer tipo de proteína para fins estatísticos, bem como para ajuste de parâmetros como, por exemplo, aumento do tamanho da população e número de gerações, aumentando a probabilidade de obter estruturas de proteínas de boa qualidade.
+
+
+\begin{figure}
+  \centering
+  \subfigure[Proteína 1A11 predita em 2 minutos com o ProtPred e LCP-3.]{\label{1a11Lcp3}
+    \fbox{\includegraphics[width=0.45\textwidth]{img/1a11-LCP3.png}}}
+  \subfigure[Estrutura nativa da proteína 1A11.]{\label{1a11Nativa}
+    \fbox{\includegraphics[width=0.45\textwidth]{img/1a11-nativa.png}}}
+  \caption[Comparação entre a proteína 1A11 predita e a nativa]{Comparação entre a proteína 1A11 predita e a nativa.}
+  \label{fig1a11Lcp3}
+\end{figure}
+
+
+\begin{figure}[!h]
+     \centering
+     \includegraphics[scale=0.83]{graphics/ProtPred-abso-lcp3.pdf}
+     \caption[Tempo de execução do ProtPred com ABS e LCP-3]{Tempo de execução do ProtPred com ABS e LCP-3
+     \label{protpredLcp3}}
+\end{figure}
+
+
+
+\section{Considerações Finais
+\label{cap:result:cf}}
+
+Este capítulo mostrou os resultados obtidos pelas técnicas propostas utilizando algoritmos sequenciais, descritas no Capítulo \ref{cap:proposta} e por técnicas paralelas, descritas no Capítulo \ref{cap:paralelas}, executadas em dois tipos diferentes de máquinas. Por meio dos resultados experimentais foi mostrado que é possível reduzir consideravelmente o tempo do cálculo da energia de van der Waals aplicada em AGs para PSP.
+
+O principal ponto deste capítulo são os resultados experimentais para LC que comprovam a redução da complexidade do algoritmo de $O(n^2)$ para $O(n)$. Com isso, o tamanho da proteína deixou de ser o problema para o cálculo da energia de van de Waals. No entanto, para acelerar ainda mais o cálculo, foram propostas técnicas para o cálculo em paralelo dessa energia, capaz de reduzir mais ainda o tempo de computação. Acredita-se que poderia haver maior redução do tempo de computação das implementações paralelas de LC se fosse utilizado um mapeamento que privilegiasse a maximização dos recursos computacionais como, por exemplo, a distribuição dos processos por $n_x, n_y$ ou $n_x, n_y, n_z$
+
+Por fim, o objetivo da utilização de várias técnicas onde algumas delas têm poucas variações é determinar e isolar experimentalmente os efeitos que cada fator exerce em relação ao tempo do cálculo e os impactos gerados pela técnica. Assim, foi possível partir de uma das técnicas (LCP-3) e implementar o protótipo em uma aplicação real, como o ProtPred, sem muito esforço.
+
+
+
+
+
+

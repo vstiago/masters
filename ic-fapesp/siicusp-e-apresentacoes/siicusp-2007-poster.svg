@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://web.resource.org/cc/"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="2480.3149"
+   height="3543.3069"
+   id="svg2"
+   sodipodi:version="0.32"
+   inkscape:version="0.45pre1"
+   version="1.0"
+   sodipodi:docname="poster-siicusp.svg"
+   inkscape:output_extension="org.inkscape.output.svg.inkscape"
+   sodipodi:docbase="D:\IC\relatórios\Siicusp"
+   sodipodi:modified="true">
+  <defs
+     id="defs4" />
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     gridtolerance="10000"
+     guidetolerance="10"
+     objecttolerance="10"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="0.51709272"
+     inkscape:cx="1250.3144"
+     inkscape:cy="2475.346"
+     inkscape:document-units="cm"
+     inkscape:current-layer="layer1"
+     width="70cm"
+     height="100cm"
+     units="cm"
+     inkscape:window-width="1280"
+     inkscape:window-height="753"
+     inkscape:window-x="-4"
+     inkscape:window-y="-4" />
+  <metadata
+     id="metadata7">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <flowRoot
+       xml:space="preserve"
+       id="flowRoot2172"
+       style="font-size:33.62560272px;text-align:center;text-anchor:middle"
+       transform="matrix(1.1249239,0,0,1,8.3104936,32.095171)"><flowRegion
+         id="flowRegion2174"><rect
+           id="rect2176"
+           width="2104.7195"
+           height="3539.4934"
+           x="51.42857"
+           y="14.735456"
+           style="font-size:33.62560272px;text-align:center;text-anchor:middle" /></flowRegion><flowPara
+         id="flowPara2190"
+         style="font-size:72px">ALGORITMOS GENÉTICOS PROJETADOS PARA FPGAS APLICADOS À ESTIMAÇÃO EM TEMPO REAL EM SISTEMAS ELÉTRICOS DE POTÊNCIA</flowPara><flowPara
+         id="flowPara2192"
+         style="font-size:50.03126144px">UNIVERSIDADE DE SÃO PAULO</flowPara><flowPara
+         id="flowPara2194"
+         style="font-size:50.03126144px">INSTITUTO DE CIÊNCIAS MATEMÁTICAS E DE COMPUTAÇÃO</flowPara><flowPara
+         id="flowPara2202">Tiago Vieira da Silva - Fapesp</flowPara><flowPara
+         id="flowPara2210">Sivio Aparecido de Souza</flowPara><flowPara
+         id="flowPara2212">Prof. Dr. Alexandre Cláudio Botazzo Delbem - Orientador</flowPara><flowPara
+         id="flowPara2214">Palavras chaves: Algoritmos genéticos, Relé, Fpga, Processamento paralelo</flowPara><flowPara
+         id="flowPara2199" /><flowPara
+         id="flowPara2204" /><flowPara
+         id="flowPara2200" /><flowPara
+         id="flowPara2180" /><flowPara
+         id="flowPara2182" /></flowRoot>    <flowRoot
+       xml:space="preserve"
+       id="flowRoot2242"><flowRegion
+         id="flowRegion2244"><rect
+           id="rect2246"
+           width="6.0595217"
+           height="14.138884"
+           x="157.54756"
+           y="168.15341" /></flowRegion><flowPara
+         id="flowPara2248" /></flowRoot>    <flowRoot
+       xml:space="preserve"
+       id="flowRoot2313"><flowRegion
+         id="flowRegion2315"><rect
+           id="rect2317"
+           width="1206.7784"
+           height="2817.9561"
+           x="51.352272"
+           y="680.4176" /></flowRegion><flowPara
+         id="flowPara2319"
+         style="font-size:36;text-anchor:middle;text-align:center;font-weight:bold">Introdução e objetivos</flowPara><flowPara
+         id="flowPara2321"
+         style="font-size:36;text-anchor:middle;text-align:center">Lorem Ipsum</flowPara><flowPara
+         id="flowPara2323"
+         style="font-size:36;text-anchor:middle;text-align:center;font-weight:bold">Metodologia</flowPara><flowPara
+         id="flowPara2325"
+         style="font-size:36;text-anchor:middle;text-align:center">Ipsum dolor</flowPara><flowPara
+         id="flowPara2345"
+         style="font-size:36;text-anchor:middle;text-align:center" /></flowRoot>    <flowRoot
+       xml:space="preserve"
+       id="flowRoot2409"
+       style="font-size:36px;text-align:center;text-anchor:middle"><flowRegion
+         id="flowRegion2411"><rect
+           id="rect2413"
+           width="1238.8737"
+           height="2817.9561"
+           x="1258.1307"
+           y="680.4176"
+           style="font-size:36px;text-align:center;text-anchor:middle" /></flowRegion><flowPara
+         id="flowPara2415"
+         style="font-weight:bold;text-align:center;text-anchor:middle">Resultados</flowPara><flowPara
+         id="flowPara2417">The quick brown fox jumps over de lazy dog</flowPara><flowPara
+         id="flowPara2502" /><flowPara
+         id="flowPara2419"
+         style="font-weight:bold;text-align:center;text-anchor:middle">Conclusões</flowPara><flowPara
+         id="flowPara2421">qwerty</flowPara><flowPara
+         id="flowPara2500" /><flowPara
+         id="flowPara2435"
+         style="font-weight:bold;text-align:center;text-anchor:middle">Referências Bibliográficas</flowPara><flowPara
+         id="flowPara2437">[1] Delbem, A. C. B., Simões, E. V., Souza, B. F., Oleskovicz, M., Souza, S. A., Coury, D. V.  Member, IEEE. “A Fast and Efficient Method for Frequency Deviation Measurement Based on Genetic Algorithms using a FPGA  Approach”.</flowPara><flowPara
+         id="flowPara2449">[2] “I Colóquio sobre os Rumos da Proteção Digital de Sistemas Elétricos”, Depto Engenharia Elétrica EESC/USP e Comitê de Estudos B5 - Proteção e Automação do CIGRÉ-Brasil; São Carlos, Brasil. 25-26 Setembro 2006.</flowPara><flowPara
+         id="flowPara2455">[3] Souza, S. A.; Oleskovicz, M.; Coury, D. V. et al. “An Efficient Frequency Estimation Methodology using Genetic Algorithms in FPGA”. In: The 33rd Annual Conference of the IEEE Industrial Electronics Society, 2007, Taipe. Proceedings of The 33rd Annual Conference of the IEEE Industrial Electronics Society, 2007. p. 1-6.</flowPara><flowPara
+         id="flowPara2461">[4] Vargas, E. T.; “Uma Proposta de Relé Digital de Freqüência Baseado em Algoritmos Genéticos”. São Carlos, 146p, Dissertação (Mestrado), 2005. Universidade de São Paulo.</flowPara><flowPara
+         id="flowPara2427" /><flowPara
+         id="flowPara2429" /><flowPara
+         id="flowPara2431" /><flowPara
+         id="flowPara2433" /></flowRoot>  </g>
+</svg>

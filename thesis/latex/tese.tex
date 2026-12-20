@@ -1,0 +1,88 @@
+\documentclass[a4paper,12pt,twoside,openright,brazil]{icmc}
+
+\usepackage{fancybox}           % quadro do rosto
+\usepackage[latin1]{inputenc}   % acentos
+\usepackage[brazil]{babel}      % acentos
+\usepackage[top=25mm,bottom=25mm,left=25mm,right=20mm]{geometry}
+\usepackage{setspace} %espacamento entre linhas %precisou adicionar por causa do mainmatter
+\usepackage{colortbl} %icmc.cls
+\usepackage{textfit}  %icmc.cls
+\usepackage{natbib}   %referencias com numeraÃ§Ã£o
+\usepackage{times}    %utiliza a fonte Times New Roman % dÃ¡ um espaÃ§o entre as 2 linhas dos cap's.
+\usepackage{color}
+\newcommand{\hilight}[1]{\colorbox{yellow}{#1}}
+
+\let\cite=\citep
+
+\usepackage{graphicx}
+\usepackage[T1]{fontenc} %para funcionar corretamente com as figuras.
+
+\usepackage{amsmath}
+\usepackage{color}
+\usepackage{setspace} %espacamento entre linhas
+\usepackage{url}
+\usepackage{listings}
+\usepackage{indentfirst} %indenta a primeira linha
+\usepackage{times}       %utiliza a fonte Times New Roman
+\usepackage{titlesec} %para os gr\'{a}ficos dos cap\'{\i}tulos
+\usepackage{fancyhdr} % Para colocar cabe\c{c}alho nas p\'{a}ginas
+\usepackage{subfigure}
+\usepackage{lettrine} % Para fazer letras capitulares
+\usepackage[portuguese,ruled,linesnumbered]{algorithm2e}
+\usepackage{subfigure}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{multirow}
+%\usepackage{pdfpages}
+ 
+%\usepackage[pdftex]{hyperref}%plainpages=false,pdfpagelabels
+
+\hyphenation{ra-di-cal es-trei-tas co-nhe-ci-das vi-zi-nhan-ça com-ple-xi-da-de o-pera-dor ta-ma-nhos ins-tan-cia-do signi-fi-ca co-nhe-ci-men-to si-mu-la-ções ba-lan-ce-a-men-to pa-ra-le-las des-con-si-de-ra-do a-pro-xi-ma-da-men-te in-signi-fi-can-te pro-ble-ma cons-tru-ir con-si-de-rar des-con-si-de-rar re-pre-sen-tam pa-ra-le-lo pro-ble-mas co-nhe-ci-men-tos re-pre-sen-ta-ções mo-de-lo e-xem-plo con-ti-nuam pa-râ-me-tros pa-ra-le-la in-te-ra-ção re-pre-sen-ta-ção e-la-bo-ra-ção qua-li-da-de mo-de-los e-xe-cu-tar con-si-de-ran-do re-pre-sen-ta-dos a-pre-sen-tar téc-ni-ca ou-tros ge-ne-ra-ted re-la-ti-va-men-te mul-ti-ple-po-pu-la-tion e-lé-tri-cos ne-ces-sá-ri-o}
+
+\begin{document}
+    \begingroup
+
+        \pagestyle{empty} %tira o numero das paginas da capa e folha de rosto
+
+            \include{capa}
+            \include{rosto}
+            \include{extras}
+
+
+        \frontmatter %%troca a numeraçãoo de páginas por números romanos
+
+        \include{resumo}
+        \include{abstract}
+        \listoffigures
+        \addcontentsline{toc}{chapter}{Lista de Figuras}
+        \listoftables
+        \addcontentsline{toc}{chapter}{Lista de Tabelas}
+        \include{siglas}
+        %\include{trabalhos}
+        \tableofcontents
+        \cleardoublepage
+    \endgroup
+
+    \mainmatter
+
+    % Capitulos
+    \include{introducao}
+    \include{frequencia}
+    \include{AE}
+    \include{fpga}
+    %\include{paralelismo}
+    \include{implementacao}
+    \include{resultado}
+    \include{consideracoes}
+    
+    %\include{cap-result}
+    %\include{cap-finais}
+
+
+    \include{basica}
+   
+
+
+
+\end{document}
+

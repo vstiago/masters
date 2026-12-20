@@ -1,0 +1,130 @@
+\chapter{Estimação de Parâmetros de Sinais Elétricos}
+\label{cap:frequencia}
+
+Neste capítulo é feita uma revisão do problema de estimação da frequência, amplitude e ângulo de fase do sinal transmitido na rede elétrica. Na Seção~\ref{sec:apresentacao_problema}, são apresentados os desafios e motivações em estimação de frequência. A Seção~\ref{sec:metodos_freq} descreve os métodos mais comuns para a análise do sinal. A Seção~\ref{sec:medicao_amplitude_fase} explica a representação de amplitude e fase utilizando fasores, bem como a norma do IEEE de avaliação da estimação dessa grandeza. Na Seção~\ref{sec:metodo_proposto}, é apresentada a abordagem proposta ao problema, que será detalhada nos capítulos seguintes. A Seção~\ref{sec:consideracoes} apresenta considerações finais sobre o problema apresentado.
+
+\section{Apresentação do problema}
+\label{sec:apresentacao_problema}
+
+Para operação satisfatória de um SEP, a frequência deve permanecer aproximadamente constante. Um eficiente controle da frequência assegura constância da velocidade dos motores de indução e motores síncronos. Em uma rede de energia, um decréscimo na frequência do sistema pode resultar em altas correntes de magnetização em transformadores e motores de indução \cite{Kundur1994}.
+
+Em um SEP, a frequência é dependente do balanço de potência ativa, isto é, a relação entre potência gerada e potência consumida. Como a frequência é um fator comum por toda a parte do sistema, uma mudança na demanda de potência ativa, em um dado ponto, é refletida em todo o conjunto através da mudança na frequência. Devido à existência de muitos geradores suprindo energia ao SEP, devem ser providos meios para manejar a demanda de potência nos geradores conforme a necessidade.
+
+Um regulador de velocidade em cada unidade geradora, fornece uma função de controle primário da velocidade, cujo objetivo é fazer o balanço de potência ativa do sistema, e com isso, estabilizar a frequência do sistema, quando observado um valor diferente da nominal. Desta forma, o controle primário de velocidade provoca um pequeno desvio na frequência do sistema. A correção de tal desvio é feita pelo controle secundário de velocidade, conhecido como Controle Automático de Geração (CAG) \cite{Kundur1994}.
+
+Na ausência de um regulador de velocidade, a resposta do sistema para uma mudança de carga é determinada pela constante de inércia e pela constante \textit{Dumping} - $D$ (expressa como porcentagem de mudança na carga para 1\% de mudança na frequência). Valores típicos de $D$ variam de 1 a 2, um valor de $D = 2$ significa que 1\% de mudança na frequência causaria 2\% de mudança na carga. O desvio na velocidade, em relação ao seu estado estacionário, é tal que a mudança de carga é exatamente compensada pela variação da carga, devido à sensibilidade da frequência.
+
+Em um sistema interligado, com duas ou mais áreas controladas de forma independente, além do controle de frequência, a geração dentro de cada área tem que ser controlada para que seja mantido o intercâmbio de energia planejado. O controle de geração e frequência é geralmente referenciado como Controle de Carga Frequência (LFC - \textit{Load Frequency Control}) \cite{rerkpreedapong2003}.
+
+Em geral, a carga do SEP é uma composição de uma variedade de dispositivos elétricos. Para cargas resistivas, tais como iluminação incandescente e aquecimento, a potência elétrica independe da frequência. No caso de cargas motoras, tais como ventiladores e bombas, a potência elétrica muda com a frequência devido à mudança na velocidade do motor.
+
+\section{Métodos de estimação de frequência}
+\label{sec:metodos_freq}
+
+Tipos diferentes de relés de frequência têm sido usados ao longo dos anos. Os relés de disco de indução, precursores de todos os relés de frequência, têm cedido espaço a outros tipos de relés com maior grau de precisão e versatilidade \cite{Kundur1994}.
+
+Em virtude do desenvolvimento de dispositivos semicondutores estáticos com alto grau de confiabilidade, o projeto de relés de proteção utiliza desses componentes para obter respostas mais rápidas e exatas. Alguns relés microprocessados baseiam-se em uma técnica em que o período da forma de onda é observado, até que o próximo zero da tensão seja detectado. Dessa forma, através do período da forma de onda se obtêm a frequência da mesma.
+	
+Hoje em dia, os relés microprocessados são capazes de retirar amostras dos valores de tensão e corrente com alta velocidade, manipular estes dados, efetuar medições, informar casos de falta e fazer a sua autochecagem. Do avanço tecnológico evidenciado, obtiveram-se algumas melhoras no sistema de proteção das redes elétricas, assim como outros benefícios. É possível citar \cite{Phadke1988}:
+
+\begin{itemize}
+  \item \textbf{Custo} - em decorrência de avanços significativos no campo computacional, os custos na obtenção de um relé digital estão cada vez mais acessíveis;
+  \item \textbf{Autochecagem e confiabilidade} - os relés digitais podem ser programados para monitorarem seu próprio software e hardware, aumentando a confiabilidade;
+	\item \textbf{Integração do sistema em ambiente digital} - permite a comunicação entre o relé e o sistema de gerenciamento computadorizado;
+  \item \textbf{Flexibilidade} - como dispositivo programável, torna-se mais prático a mudança das características do relé, frente a mudanças eventuais no sistema.
+
+\end{itemize}
+
+O sinal digital pode ser lido diretamente ou passar antes por um filtro que vise minimizar o ruído inerente a leitura e ao próprio sinal. Das técnicas conhecidas é possível citar Transformada Discreta de Fourier, Método dos Mínimos Quadrados, Filtro de Kalman, Filtros Ortogonais. Além de técnicas iterativas, baseadas em Redes Neurais Artificiais e AEs. Nas Subseções a seguir serão listadas as técnicas de estimação conhecidas na literatura com ênfase nos métodos on-line que servirão de comparação ao método proposto neste trabalho. 
+
+\subsection{Transformada Discreta de Fourier}
+	
+Em \cite{girgis1982}, é proposto um algoritmo para a detecção de cargas utilizando a Transformada Rápida de Fourier (FFT - \textit{Fast Fourier Transformer}). Estes enfatizam que a técnica calcula o desvio da frequência observada e prevê a porcentagem da geração ou da carga, em desequilíbrio. 
+
+A Transformada Discreta de Fourier converte valores recebidos na dimensão da amplitude para valores na dimensão da frequência. Baseada na fórmula
+\begin{equation}
+f_j = \sum_{k=0}^{n-1}  {x_k e^{- \frac{2\pi i}{n}jk}},
+\label{eq:transf_disc_fourier}
+\end{equation}
+as variáveis $f_j$ representam os coeficientes de frequência após a aplicação da transformada. Sendo $n$ o número de amostras e $x_k$ a amostra obtida no instante $k$.
+O procedimento evidenciado atua apenas nas cargas excedentes, sem o comprometimento da estabilidade do processo. Possui alta precisão, a velocidade na estimação e a sua viabilidade de desenvolvimento em circuitos impressos, sendo usado como base para diferente implementações. Em \cite{Lobos1997} é apresentado um método com boa estimativa para formas de onda com grandes harmônicos porém o tempo de processamento fica em torno de três a quatro períodos da componente fundamental.
+
+\subsection{Método dos Mínimos Quadrados}
+
+Em \cite{Sachdev1985}, é aplicado o método dos mínimos quadrados em amostras de tensão digitalizadas, obtidas no ponto de localização do relé. O desenvolvimento matemático do algoritmo proposto considera que a frequência da rede elétrica é estimada em condições normais de operação, ou seja, são descartadas situações nas quais existe uma descaracterização da forma de onda, como por exemplo, situações de queda brusca de amplitude. 
+
+Desta forma, pode-se representar a forma de onda por:
+\begin{equation}
+	v ( t )  = V_{max} . sin(  2\pi f t + \theta ),
+	\label{eq:min_quadrado}
+\end{equation}
+em que $V_{max}$  é o valor máximo da tensão, $f$ é o valor da frequência e $\theta$ é o ângulo de fase. A expressão que determina a frequência do sinal é alcançada ao aplicar identidades trigonométricas conhecidas e a série de Taylor na Equação~\ref{eq:min_quadrado}. Os autores evidenciam que os resultados obtidos nos testes são satisfatórios, embora o desempenho da técnica seja muito influenciado pelo tamanho da janela de dados, a frequência de amostragem e a aproximação realizada na expansão da série de Taylor.
+
+\subsection{Filtros Ortogonais}
+
+Aplicando a teoria de componentes ortogonais, os autores \cite{Szafran1998} discorrem sobre um novo algoritmo que utiliza dois filtros ortogonais, do tipo de resposta ao impulso, para a estimação da frequência. A propriedade essencial da técnica, segundo os pesquisadores, é a excelente imunidade à amplitude das componentes ortogonais e os ganhos variáveis do filtro, os quais asseguram resultados com precisão de 1,5 a 20 MHz. Uma importante vantagem desse procedimento é a precisão, independente da taxa de amostragem do sinal de entrada, além da simplicidade e estabilidade, o que possibilita sua aplicação a equipamentos de proteção.
+
+\subsection{Transformada Wavelet}
+
+O autor \cite{Lin2001} propôs uma nova aproximação recursiva de estimação da frequência, utilizando a Transformada Wavelet (TW). O autor evidencia que o algoritmo pode ser aplicado em uma larga faixa de desvio da frequência, com alta robustez e precisão na estimação, mesmo sobre condições dinâmicas e sinais com componentes harmônicos em corrente contínua. O que o torna apropriado ao desenvolvimento em tempo real. Ainda neste trabalho, o pesquisador faz uma breve análise das características e limitações do algoritmo de filtragem por Fourier em comparação à técnica proposta.
+
+\subsection{Redes Neurais Artificiais}
+
+Em \cite{Dash1997}, é apresentada uma arquitetura de rede neural artificial (RNA) para a estimação de frequência. A aproximação usa neurônios artificiais lineares adaptativos, conhecidos como Adaline, para identificação dos parâmetros que descrevem o modelo discretizado, do sinal de tensão, presente na rede elétrica. Tais variáveis são ajustadas, para forçar a diminuição do erro entre o sinal atual e o calculado com as novas amostras adquiridas, satisfazendo a equação de estabilidade da diferença, minimizando a função de erro. 
+
+
+\section{Medição de Amplitude e Fase}
+\label{sec:medicao_amplitude_fase}
+
+A norma IEEE C37.118 define os requisitos para implementação de unidades de medição fasorial. Um fasor, também chamado de vetor de rotação, é um representação bidimensional de uma onda em movimento harmônico simples:
+\begin{equation}
+x(t) = A.cos(\omega t + \phi)
+\label{eq:onda}
+\end{equation}
+que na representação fasorial seria dada, em cordenadas polares, em função da amplitude da onda, $A$, e do ângulo de fase no instante em questão, $\omega t + \phi$, para o instante $t = 0$:
+\begin{equation}
+\vec{X} = A(cos(\phi)\vec{i} + sin(\phi)\vec{j})
+\label{eq:fasor}
+\end{equation}
+também representada como:
+\begin{equation}
+\vec{X} = A	e^{i\phi}.
+\label{eq:fasor_e}
+\end{equation}
+
+A utilização de fasores para representação de amplitude e ângulo de fase, permitem a simplificação de várias operações necessárias no gerenciamento do sinal elétrico, simplificando operações com ondas senoídais que passam a ser operações entre vetores\cite{Martin2008}.
+
+Para verificar a qualidade da estimação de amplitude e fase, utiliza-se uma métrica chamada \textit{Total Vector Error}, TVE, definida como
+\begin{equation}
+TVE = \frac{|\vec{X}_{est} - \vec{X}|}{|\vec{X}|},
+\label{eq:TVE}
+\end{equation}
+em que $\vec{X}$ é o valor real do vetor e $\vec{X}_{est}$ é o valor estimado por diferentes métodos. A Seção~\ref{sec:tve} apresenta resultados da estimação de fasores, utilizando o TVE, comparando os métodos desenvolvidos neste projeto com a Transforma Discreta de Fourier.
+
+\section{Estimação por Algoritmos Evolutivos}
+\label{sec:metodo_proposto}
+
+AEs vem sendo utilizados na estimação de frequência e fase devido sua facilidade de adaptação, eficiência e tolerância a ruídos. O grupo de pesquisa vem utilizando os AEs como ferramenta, em diversos problemas que necessitam de uma estimação de frequência rápida e confiável, pondendo citar: \cite{Macedo2002}, \cite{Vargas2005}, \cite{Souza2006}, \cite{Souza2007a}, \cite{Souza2007}, \cite{Souza2008a}, \cite{Carvalho2009}, \cite{Coury2009a}, \cite{Coury2009}, \cite{Usida2010}.
+
+Valores são obtidos com uma frequência de amostragem definida, e um conjunto de \textit{n} valores, aqui chamado de janela, representando o sinal em um dado intervalo de tempo. Conforme o tempo passa, novos dados são obtidos e a janela desliza, fazendo com que os valores mais antigos sejam substituídos.
+
+\begin{figure}[ht!]%
+\center
+\includegraphics[width=\columnwidth]{./figuras/janela_deslizante.png}%
+\caption{Amostras de sinal.}%
+\label{fig:amostra_sinal}%
+\end{figure}
+
+A cada janela, o algoritmo deverá buscar por parâmetros, que ao serem calculados gerem um sinal semelhante ao amostrado. Cabendo ao algoritmo minimizar a diferença entre o sinal obtido e o sinal gerado. Ao contrário do método dos mínimos quadrados, que usa um método determinístico para minimizar essa diferença, o AE fará uma busca sem informações do domínio em questão. Apenas minimizando a diferença, enquanto melhora a qualidade da população de indivíduos gerados.
+
+Os AEs serão mais detalhados no Capítulo~\ref{cap:Aes} e aspectos relevantes do método proposto serão discutidos no Capítulo~\ref{cap:implementacao}. Neste contexto, esta pesquisa apresenta um método alternativo e eficiente, para medição do desvio da frequência, assim como da magnitude e do ângulo de fase para um dado sinal de tensão. Nesta abordagem, o sistema é formulado como um problema de otimização, cujo objetivo é minimizar o erro de estimação. Cabe adiantar que uma das vantagens evidenciadas quando do emprego de AEs ao problema delineado, é que o mesmo oferece resultados satisfatórios na estimação, mesmo diante de sinais ruidosos.
+
+Investiga-se também uma estrutura de programação para a técnica dos AEs, a qual se aproxime da estrutura requerida para o desenvolvimento em FPGA. A proposta AE + FPGA deve ser capaz de estimar satisfatoriamente a frequência, a magnitude e o ângulo de fase para uma dada forma de onda, evidenciando um tempo de processamento adequado a uma aplicação on-line.
+
+\section{Considerações}
+\label{sec:consideracoes}
+	
+Neste capítulo, foram apresentados os principais pontos referentes à estimação de frequência do sinal, dando as bases matemáticas, os métodos de resolução de problemas e suas aplicações práticas. Com base nos conceitos apresentados foi possível conhecer o estado da arte da avaliação de frequência e fase para sistemas de tempo real, além de estabelecer adequada comparação do método aqui apresentado com outras soluções já presentes na literatura.
+		
+O método proposto possibilita calcular rapidamente, em uma fração do período da onda, com qualidade e garantia de retorno do valor sem atraso. O AE torna o sistema tolerante a ruídos do sinal, sendo flexível o bastante para serem efetuadas diversas melhorias, como o uso de técnicas de regularização, Seção~\ref{sec:regularizacao}, e abordagem multiobjetiva do sistema trifásico, Seção~\ref{sec:mod_multiobjetivo}. O desenvolvimento em FPGA permite explorar o paralelismo implícito do AE e paralelizar o cálculo da função objetivo (Equação~\ref{eq:funcao_objetivo}), que avalia cada potencial modelo de onda, viabilizando AEs para estimação em tempo real.
+

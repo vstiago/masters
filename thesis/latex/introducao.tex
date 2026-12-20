@@ -1,0 +1,86 @@
+\chapter{Introdução}
+\label{cap:introducao}
+
+Sistemas Elétricos de Potência - SEP são sistemas de energia que englobam a geração, transmissão e distribuição de eletricidade. Com o aumento contínuo no tamanho e complexidade deles surgem problemas de sincronia e falhas de fornecimento de energia. É necessário o acompanhamento da frequência de operação para coibir falhas no sistema e, caso ocorram, detectá-las rapidamente, para que o fornecimento possa ser restaurado sem grandes danos.
+
+A correta estimação de frequência e fase é importante para manter sistemas sincronizados e evitar falhas de distribuição \cite{Kundur1994}. Um relé deve estimar com precisão a frequência e comutar o circuito em caso de problemas com o sinal recebido. Dessa forma, o sistema deve possibilitar um monitoramento constante da qualidade do sinal, viabilizando a detecção de onde e como os problemas e falhas na rede elétrica ocorrem.
+
+A estimação da fase do sinal em determinado instante de tempo, permite detectar interações entre sinais vindos de diferentes pontos em um sistema de distribuição. Representando a onda como um fasor um número complexo composto pela amplitude e fase é possível prever o comportamento do sistema, efetuando uma soma de vetores~\cite{Serway2009}.
+
+\section{Sistemas Elétricos de Potência}
+
+	Um Sistema Elétrico de Potência, SEP, é formado por equipamentos de geração, transmissão e distribuição de energia elétrica. Há várias pesquisas sobre problemas relacionados ao sistema trifásico, bem como à conversão entre corrente alternada e corrente contínua, além de pesquisas voltadas a campos de estudo específicos, como a distribuição de carga, ou garantia de fornecimento \cite{Bollen2000}.
+	
+	O sistema trifásico é uma forma de transmissão de corrente alternada composta por três tensões sincronizadas, defasadas em 1/3 de ciclo. Dessa forma o sistema se mantém balanceado e a transmissão é mais eficiente do que seria se fossem três sistemas isolados \cite{Santoso2002}.
+
+\begin{figure}[ht!]%
+\center
+\includegraphics[width=.60\textwidth]{./figuras/3_phase_AC_waveform.png}%
+\caption{Representação gráfica de sinal trifásico.}%
+\label{fig:sinal_trifasico}%
+\end{figure}
+
+Um SEP é uma rede de dispositivos conectados que vão desde a produção até o consumo final de energia elétrica. É comum haver subestações que aumentam a amplitude do sinal, para que este seja enviado através de longas distâncias, da mesma forma que outras subestações convertem o sinal para uma tensão menor que será usada pelo consumidor final. Os componentes do SEP são divididos, conforme suas funções em: Geração, Transmissão e Distribuição \cite{Kundur1994}.
+
+\subsubsection{Geração}
+	
+Geração de eletricidade é o processo em que energia obtida de uma fonte externa é transformada em energia elétrica. Existem diversos meios de transformação podendo ser química, fotovoltaica e a mais comum eletromecânica. A conversão eletromecânica baseia-se em obter energia cinética, através de uma turbina, e converter o movimento em eletricidade através de um gerador. O sinal trifásico é criado em sincronia com o campo magnético gerado pela turbina, assim a frequência do sinal é proporcional à frequência de rotação. Esse é o método mais usado devido a sua eficiência na conversão de energia e praticidade no desenvolvimento.
+
+\subsubsection{Transmissão}
+
+A eletricidade deve ser transportada da estação de geração até as unidades de distribuição. Para isso ela passa por um complexo sistema de transmissão, que inicia com transformadores aumentando a tensão, o que facilita a distribuição em longas distâncias. Por exemplo, o caso do Sistema Integrado Nacional conecta os pontos de geração aos locais de consumo de energia no Brasil conforme mostra a Figura~\ref{fig:sistema_brasileiro} fornecida pelo ONS (Operador Nacional do Sistema Elétrico).
+
+\begin{figure}[ht!]% 
+\center
+\includegraphics[width=.60\textwidth]{figuras/11mapa.png}%
+\caption{Sistema Integrado Nacional.}%
+\label{fig:sistema_brasileiro}%
+\end{figure}
+	
+Linhas de transmissão podem se estender por quilômetros. Sendo sujeitas a fatores externos, é necessário que exista redundância na distribuição, o que cria uma complexa malha para transmitir o sinal. Ao longo da rede de transmissão, existem diversas subestações responsáveis por gerenciar as ligações entre diferentes redes, monitorar o sinal e alterar a tensão conforme a necessidade do sistema \cite{Bollen2000}.
+
+\subsubsection{Distribuição}
+
+O sistema de distribuição é responsável por levar a energia do sistema de transmissão para o consumidor final. O equipamento  inclui transformadores conectados ao sistema de transmissão, para reduzir a tensão, linhas de distribuição dos transformadores para os consumidores e sistemas de proteção e controle do equipamento entre o consumidor e o transformador. O equipamento de proteção inclui para-raios, disjuntores e fusíveis. O equipamento de controle inclui reguladores de tensão, capacitores, relés e gerenciadores de demanda.
+
+\subsection{Operação do sistema}
+
+Em um SEP, as quedas de frequência resultantes, por exemplo, da perda parcial da geração, não podem ser toleradas por longo tempo, pois podem danificar o gerador. No caso de geradores acionados por turbinas a vapor, se a frequência cai abaixo de 5\% do valor nominal, corre-se o risco de quebra das palhetas devido à rotação na faixa de ressonância mecânica \cite{Stevenson1982}.
+
+Tendo em vista o tamanho que os SEPs desenvolveram e as situações transitórias pelas quais eles passam, é preciso constante monitoramento para garantir qualidade, confiabilidade e continuidade na distribuição da energia elétrica \cite{Lee2008}. Equipamentos de monitoração avaliam constantemente a situação da rede de transmissão, enviando dados para centrais de processamento. Estes dados pode ser enviados diretamente via rede elétrica em forma de sinal digital, formando assim uma Rede Elétrica Inteligente, em inglês \textit{Smart Power Grid}.	Com base nos dados é possível desativar linhas com sinal ruídoso ou controlar a carga dos geradores. É possível também detectar e reestabelecer quedas de energia locais evitando grandes períodos sem suprimento de energia elétrica \cite{Chen2009}.
+	
+\subsection{Tratamento de falhas}
+
+Inúmeras interferências podem ocorrer em um SEP, é possível citar o acionamento indevido de relés, mau funcionamento de equipamentos sensíveis e distorções em equipamentos de medição, podendo chegar até interrupção do fornecimento de energia. Equipamentos e maquinários são sensíveis a variações de carga, uma vez que possuem controles microprocessados que podem queimar com picos de tensão. Essas características os tornam mais sensíveis a variações na qualidade do sinal podendo resultar em falhas de operação \cite{Emanuel1991}.
+	
+Em sistemas cada vez mais integrados a perturbação do sinal causada pela partida de motores e utilização de sistemas eletrônicos passam a ser fatores que interferem na estabilidade do sinal. As perturbações mais comuns são divididas em quatro tipos \cite{Phadke1988}: 
+\begin{itemize}
+\item Perturbações na amplitude, 
+\item Na frequência, 
+\item Na forma de onda ou 
+\item No desequilíbrio da corrente em sistemas trifásicos. 
+\end{itemize}
+
+Para avaliar a estabilidade do sistema têm sido mais comumente utilizados a amplitude e frequência do sinal. A amplitude está associada à forma de onda, à simetria do sistema e à tensão aceitável para a operação. A frequência está diretamente associada à velocidade de rotação dos geradores \cite{Fuchs2008}.
+
+\subsection{Estimação de frequência e fase}
+
+Em um sistema em equilíbrio, a frequência do sinal da corrente alternada, deveria permanecer constante, porém este está sujeito a variações de carga no sistema. Com o aumento e diminuição de demanda em diferentes pontos da rede, a mudança na rotação de motores e geradores altera a frequência do sinal. Assim a frequência age como um indicador de desequilíbrio, sendo que ela deveria ser constante em todo o SEP, uma variação de carga pontual pode afetar toda a rede de transmissão.
+
+A fase representa o estado da onda em determinado instante de tempo. Através dela é possível calcular o comportamento da soma de dois sinais distintos, prevendo como o sinal se comportará em uma rede interligada. Uma Rede Elétrica Inteligente com sensores espalhados em diversos pontos pode monitorar, prever e controlar o comportamento do sinal elétrico. Com isso pode-se obter maior rendimento na transmissão da energia gerada com menos perdas devido a falhas~\cite{Christie1996}.
+
+Algoritmos Evolutivos (AEs) são adequados a tratar esse tipo de problema com múltiplas informações dos vários sensores da Rede Elétrica Inteligente. Além disso, os AEs apresentam grande tolerância a ruídos, obtendo bons estimadores relevantes mesmo quando os dados de entrada são significativamente distorcidos. No caso do SEP, um dado distorcido é na verdade um sinal defeituoso devido a problemas na rede. Outra vantagem dos AEs 	para processamento de sinais elétricos é que eles possuem uma estrutura adequada para serem paralelizados, permitindo aumentar a eficiência do AE, a um ponto de garantir resultados em tempo real, tornando-os adequados para o desenvolvimento das Redes Elétricas Inteligentes~\cite{Blickle1997a}.
+
+\section{Objetivo}
+
+Este projeto busca desenvolver, como prova de conceito, um estimador de frequência e fase através de um Algoritmo Evolutivo projetado de forma paralela em um FPGA (\textit{Field Programmable Gate Array} - Arranjo de Portas Programável em Campo) \cite{Bobda2007}. 
+	
+Para aumento da eficiência de AEs, além da paralelização em FPGA, são investigadas técnicas de regularização da variação de frequência \cite{Golub1999}, \cite{Monaco2009} (Seção~\ref{sec:regularizacao}), assim como o uso de Algoritmos Evolutivos Multiobjetivos (AEMOs), para modelar o sistema trifásico \cite{Dias2002} e melhor aproveitar as informações medidas das três fases no processo de estimação.
+
+O sucesso dessas técnicas, no problema de processamento do sinal elétrico, aumenta a eficiência da estimação, permitindo um tempo menor de processamento e também a simplificação do hardware projetado por código em VHDL. Dessa forma, desenvolve-se um novo relé computacionalmente eficiente e robusto, uma vez que é capaz de estimar corretamente a partir de sinais significativamente distorcidos.
+
+\section{Organização}
+
+Os capítulos seguintes tratam das áreas de conhecimento abordadas e do desenvolvimento do projeto em si. No Capítulo~\ref{cap:frequencia} são mostradas as técnicas já utilizadas no problema de estimação de frequência em sinal elétrico. O Capítulo~\ref{cap:Aes} apresenta o funcionamento dos AEs e suas variações utilizando técnicas compactas, com poucos indivíduos e multiobjetivas e aplicações paralelas. O Capítulo~\ref{cap:fpga} descreve a utilização de \textit{hardware} reconfigurável e a linguagem de programação utilizada. 
+
+O Capítulo~\ref{cap:implementacao} mostra as escolhas tomadas no desenvolvimento do projeto: o tipo de dados utilizado, a modelagem e variações do algoritmo, a forma de paralelização, regularização e uso de métodos multiobjetivos. O Capítulo~\ref{cap:result} mostra os resultados obtidos com os diversos AEs desenvolvidos até se projetar o Algoritmo Evolutivo Multiobjetivo por Tabelas (AEMT) para estimação de frequência e fase. O Capítulo~\ref{cap:consideracoes} apresenta considerações finais sobre o projeto, destacando os objetivos atingidos.

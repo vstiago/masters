@@ -1,0 +1,259 @@
+\chapter{Algoritmos Evolutivos}
+\label{cap:Aes}
+
+
+Os Algoritmos Genéticos (AGs) são uma classe de Algoritmos Evolutivos (AEs). Nos AEs, deve se otimizar uma quantidade de 'recursos' para resolver determinado problema. Os recursos são avaliados paralelamente e evoluem em populações. Os AGs seguem o mesmo princípio, mas são definidos por codificar esses recursos como sendo genes em um cromossomo. Para evoluir a população são aplicados operadores nos genes \cite{Holland1975}. Em geral, AGs são utilizados em problemas, os quais não se possua muita informação sobre o domínio em questão, e que o espaço de busca é muito grande, necessitando apenas de uma forma de quantificar quão boa é uma determinada solução. 
+
+Este capítulo visa apresentar os principais conceitos sobre AEs, suas variações e seus operadores. A Seção~\ref{seq:ag_bio} apresenta a estrutura de funcionamento de um AG e suas bases teóricas. A Seção~\ref{seq:operadores} mostra os principais operadores genéticos conhecidos. Na Seção~\ref{sec:AGMO}, são apresentados os Algoritmos Evolutivos Multiobjetivos (AEMOs) e suas variações. A Seção~\ref{sec:paralelismo} trata do uso de métodos paralelos na criação de AGs. Por fim na Seção~\ref{sec:consideracoes_ag}, são feitas considerações sobre o uso de AGs e como eles são utilizados no desenvolvimento do projeto.
+
+\section{Estrutura de um Algoritmo Genético}
+\label{seq:ag_bio}
+
+Os AGs foram propostos por Holland ao estudar o processo evolutivo dos seres vivos e como a natureza se adapta para lidar com os recursos disponíveis. O processo foi adaptado para resolver problemas computacionais. Nos AGs, as possíveis soluções do problema se tornam indivíduos em uma população. Assim como na biologia, os indivíduos sofrem seleção, cruzamento e mutação, evoluindo até atingir melhores soluções \cite{Holland1975}.
+	
+Dessa forma, para que a população evolua, assim como no processo biológico, é necessário que exista competição por recursos, variabilidade nas soluções e que os melhores indivíduos sejam unidos para formar soluções melhores. A hereditariedade se dá pela presença de genes que atuam como parâmetros da solução, mapeando características que podem ser compartilhadas entre os pais, ou modificadas aleatoriamente.
+
+Ao longo do processo evolutivo podem ocorrer falhas, a população pode convergir para uma solução que não represente o ótimo , ou simplesmente perder variabilidade e convergir à deriva. Para isso podem ser aplicados outros métodos, como predação dos indivíduos mais fracos, destruir a população iniciando com valores aleatórios, simulando desastres que podem ocorrer \cite{Goldberg2002}.
+ 
+\subsection{Indivíduos}
+\label{seq:individuos}
+
+A busca pela solução é feita simultaneamente em diversas instâncias do domínio do problema, cada instância é chamada indivíduo e armazena valores de uma possível solução. O conjunto de indivíduos em uma mesma iteração do algoritmo é chamado população. A população normalmente começa com valores aleatórios, porém podem ser inseridos indivíduos na população, gerados previamente, que possuam bons valores na função de avaliação, de modo que os mesmos conduzam a população para áreas de busca mais promissoras.
+	
+\begin{figure}%
+\center
+\includegraphics[width=.25\columnwidth]{./figuras/cromossomo.png}%
+\caption{Representação de um indivíduo com valores binários.}%
+\label{fig:cromossomo}%
+\end{figure}
+Uma representação comum dos indivíduos é feita através de vetores binários que armazenam os dados do problema. Assim um valor 0 ou 1 pode representar se determinado parâmetro pertence ou não à solução. Na Figura~\ref{fig:cromossomo}, são representados valores de amplitude ($V_m$), frequência ($f$), e ângulo de fase ($\phi$). Em outros problemas, podem ser usados números inteiros para quantificar uma variável, ou um agrupamento de \textit{bits} com significado próprio para o problema. A solução representada pelo indivíduo é também chamada de genótipo, pois armazena as características intrínsecas do mesmo \cite{Haupt1998}.
+
+\subsection{Função de avaliação}
+\label{seq:func_objetivo}
+
+Cada indivíduo possui um valor associado que o qualifica, em comparação aos demais, como melhor ou pior dentro do problema em questão. Esse valor é calculado usando uma função de avaliação, também chamada função \textit{fitness}, e pode ser desde uma expressão matemática relacionada a um problema, um valor obtido experimentalmente, ou também uma nota associada por um avaliador externo. O valor da função para determinado indivíduo é também chamado aptidão ou fenótipo, pois representa como o indivíduo se adaptou ao problema.
+
+De um modo geral, a função de avaliação é o gargalo do AG, pois ela costuma necessitar a realização de um experimento, ou mesmo um tempo de processamento para que o indivíduo seja corretamente avaliado. Assim, abordagens paralelas vem sendo utilizadas para diminuir o tempo de geração dos indivíduos, além de técnicas de redução de espaço de busca, reduzindo o número de avaliações ao partir do princípio que indivíduos semelhantes possuem aptidões semelhantes \cite{Sastry2003}.
+
+\section{Operadores genéticos}
+\label{seq:operadores}
+
+Os operadores genéticos devem fazer com que os indivíduos de melhor aptidão se sobressaiam, gerando melhores soluções a cada geração do algoritmo. Os operadores são baseados na biologia e visam gerar competição e variabilidade na população. A seguir os operadores genéticos mais utilizados \cite{Goldberg2002}:
+
+\subsubsection{Seleção}
+	
+A seleção consiste na escolha dos melhores indivíduos para continuar existindo na população. Existem diversas formas em que ela é utilizada. O método da roleta consiste em selecionar os indivíduos aleatoriamente de forma proporcional à suas respectivas aptidões, dando assim mais chances de selecionar os melhores. Na seleção por torneio dois, ou mais, indivíduos aleatórios são retirados da população e o de melhor aptidão é selecionado. A seleção por truncamento é feita ordenando os indivíduos de acordo com sua aptidão e selecionando uma quantidade fixa dos melhores indivíduos. Existe também a seleção em que o melhor indivíduo é selecionado e é usado para cruzar com toda a população.
+
+\subsubsection{Elitismo}
+
+O elitismo consiste em manter inalterado o melhor indivíduo da população, mantendo ele imune aos outros operadores. Dessa forma, evita-se que a melhor solução seja perdida e aumenta-se a velocidade de convergência do algoritmo, diminuindo o número de gerações necessárias.
+
+\subsubsection{Cruzamento}
+
+O cruzamento é usado para combinar soluções de dois ou mais indivíduos previamente selecionados. O que possibilita que boas soluções possam ser unidas, gerando soluções melhores. Quando a representação do indivíduo se dá por vetor de números binários, é comum que o cruzamento faça um corte no vetor e junte os valores dos pais gerando novos indivíduos.
+	
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{./figuras/cruzamento_pontos.png}%
+\caption{Cruzamento por corte.}%
+\label{fig:cruzamento_pontos}%
+\end{figure}
+
+Essa técnica sofre com o fato de que parâmetros que poderiam estar relacionados, podem ser separados, o que acaba 'quebrando' uma solução que estaria sendo formada. Quando os parâmetros relacionados são conhecidos, ou quando o indivíduo possui parâmetros inteiros é mais vantajoso que o cruzamento retorne um valor médio ao valor dos pais, ou ainda um valor dado por uma distribuição de probabilidade em função dos valores dos pais \cite{Sastry2003}.
+
+\subsubsection{Mutação}
+
+A mutação é aplicada nos indivíduos de forma aleatória, fazendo pequenas alterações no genótipo. Isso evita que os indivíduos fiquem limitados a um número de soluções dadas pela população inicial. Assim pequenas variações no genótipo, que seriam difíceis de conseguir por meio do cruzamento, podem ser obtidas através de mutação. A mutação serve para manter a variabilidade genética da população, atuando como um ajuste fino aos genes do indivíduo.
+
+\subsubsection{Predação}
+
+A predação consiste em periodicamente eliminar os indivíduos de menor aptidão, em seu lugar podem ser introduzidos indivíduos com genes aleatórios ou uma variação de um indivíduo de melhor aptidão. Além de aumentar a velocidade de convergência da população a predação aumenta a variabilidade, no caso do indivíduo aleatório introduzido, o que pode fazer com que a população encontre um novo espaço de busca que retorne um resultado melhor.
+
+
+Existem outros operadores, além de variações dos mesmos aqui apresentados, a seção atual visou apresentar os métodos mais usados para AGs simples. A Seção~\ref{sec:AGMO} apresenta os algoritmos evolutivos multiobjetivos em suas principais variações.
+
+
+\section{Problemas de Otimização Multiobjetivo}
+\label{sec:AGMO}
+
+Modelos multiobjetivos são representações realísticas para complexos problemas de otimização. Em muitos problemas da vida real, os objetivos considerados estão em conflito uns com os outros. Uma solução aceitável para um problema multiobjetivo é investigar um conjunto de soluções, cada uma satisfazendo um objetivo sem deixar que uma solução domine as demais. 
+
+Neste caso, o critério de otimalidade precisa ser reavaliado para considerar os múltiplos objetivos, para tal, é comum a utilização da Dominância de Pareto. Ótimo de Pareto é um termo derivado da economia em que um determinado valor não pode ser melhorado sem prejudicar outros. Em um conjunto de soluções ótimo de Pareto é possível percorrer a fronteira entre as soluções considerando a perda e o ganho entre diferentes objetivos Figura~\ref{fig:fronteira_pareto} \cite{Steuer1986}.
+
+\begin{figure}%
+\center
+\includegraphics[width=.70\columnwidth]{./figuras/Front_pareto.png}%
+\caption{Fronteira de pareto.}%
+\label{fig:fronteira_pareto}%
+\end{figure}
+
+Na Figura~\ref{fig:fronteira_pareto}, os círculos representam possíveis soluções para o problema de minimizar as funções \textit{f1} e \textit{f2}, na fronteira estão as soluções em que não se pode minimizar o valor de uma função sem maximizar o da outra. Cabe ao algoritmo em questão escolher qual função terá preferência \cite{Deb2001}.
+
+\subsection{Abordagens de resolução}
+\label{sec:mo_solucoes}
+
+Os algoritmos para resolução de problemas multiobjetivos podem ser separados em três categorias principais \cite{Abraham2005}, conforme descrito na sequência.
+
+\subsubsection{Agregação de funções}
+
+Uma abordagem mais simples, consiste em transformar as diversas funções em uma única, e resolver o problema usando métodos monoobjetivos tradicionais. Como desvantagem ela apresenta apenas uma solução de cada vez, o que dificulta a obter diversidade no Conjunto de Pareto. Esta abordagem mostra bons resultados para alguns tipos de problemas, porém quando há objetivos conflitantes, é preciso considerar os pesos das funções em questão. 
+
+\subsubsection{População}
+
+Uma população de soluções é utilizada para oferecer diversidade à busca, permitindo que um número maior de soluções próximas à Fronteira de Pareto sejam obtidas. De um modo geral, este tipo algoritmos não utiliza a Dominância de Pareto como critério de resolução, buscando encontrar a solução que mais se adapta a todos objetivos. Um dos algoritmos mais tradicionais foi o \textit{Vector Evaluated Genetic Algorithm (VEGA)}, que inspirou novos algoritmos multiobjetivos~\cite{Schaffer1985}.
+
+\subsubsection{Dominância de Pareto}
+
+Visando sanar problemas dos métodos anteriores, esta abordagem utiliza critérios de seleção baseados na Dominância de Pareto. Ordenando as soluções baseadas na proximidade com a fronteira de Pareto e a variedade da população. Proposto inicialmente em \cite{Goldberg1989} foram surgindo diversas variações conforme o tempo, podendo citar o NSGA-II \cite{Horn1994} e SPEA-2 \cite{Zitzler2001} como as mais utilizadas.
+
+\subsection{Algoritmos Evolutivos Multiobjetivos}
+\label{sec:agmo_detalhes}
+	
+Para solucionar esse tipo de problema é possível modelar AGs usando múltiplas funções objetivo com operadores específicos para garantir a diversidade da população. Há duas abordagens mais utilizadas para AEMOs. A primeira é combinar as funções de aptidão para cada objetivo em uma função composta, assim o problema passa a ser calcular pesos das funções para obter a melhor solução. A segunda abordagem é determinar um conjunto de soluções ótimo de Pareto e nesse espaço escolher a que apresenta melhores resultados ao problema em questão \cite{Dias2002}. 
+	
+AGs são adequados para lidar com problemas multiobjetivos, uma vez que podem lidar com diferentes objetivos em paralelo e encontrar diferentes soluções de ótimo de Pareto \cite{Goldberg1989}. A constante geração de novos indivíduos a cada população permite mapear diferentes espaços o que facilita encontrar diferentes soluções. Usando-se técnicas que evitem a convergência de todos os indivíduos para uma mesma solução, aumenta-se a eficiência do algoritmo quando comparado a abordagens determinísticas \cite{Schaffer1985}.
+
+Para o cálculo do sistema trifásico, avaliando as três componentes de onda do sistema foi proposta uma abordagem multiobjetiva considerando as componentes como funções independentes e também considerando as mesmas como parte de uma função objetivo mais complexa, mais detalhes do AEMO desenvolvido são dados na Seção~\ref{sec:mod_multiobjetivo}. 
+
+\subsection{Algoritmo Evolutivo Multiobjetivo por Tabelas}
+\label{sec:aemt}
+
+No AEMT, um indivíduo gerado é avaliado para diferentes funções objetivo. Ao apresentar bons resultados essa solução é salva em uma tabela relativa ao objetivo específico. Ao longo do processo, indivíduos de diferentes tabelas são utilizados na geração de novas soluções, até serem obtidos os melhores indivíduos para todos os objetivos em questão, sendo escolhida solução que melhor se adaptar às diferentes funções\cite{Coello2007}. Além disso, o AEMT pode encontrar soluções não-dominadas que os métodos mais conhecidos não conseguem \cite{Santos2010}.
+
+\begin{figure}%
+\center
+\includegraphics[width=.8\columnwidth]{./figuras/fluxo_aemt.png}%
+\caption{Criação de indivíduo no AEMT.}%
+\label{fig:fluxo_aemt}%
+\end{figure}
+
+O número de tabelas pode ser expandido conforme o número de combinações possíveis dos objetivos em questão, sendo o mais comum adicionar uma tabela referente a soma de todos objetivos. A Figura~\ref{fig:fluxo_aemt} ilustra as tabelas utilizadas no AEMT proposto na Seção~\ref{sec:multiobjetivo_tabelas} e o fluxo de criação e avaliação de um novo indivíduo. Pode se procurar funções mais simples, com apenas os objetivos essenciais à resolução do problema. 
+
+\begin{figure}%
+\center
+\includegraphics[width=.8\columnwidth]{./figuras/inserir_aemt.png}%
+\caption{Insersão de novo indivíduo na tabela.}%
+\label{fig:inserir_aemt}%
+\end{figure}
+
+Ao contrário de abordagens apresentadas anteriormente, no AEMT não há separação das populações em diferentes gerações conforme o algoritmo avança. No AEMT, um indivíduo gerado irá ser avaliado por todas as funções objetivo, caso apresente boa aptidão ele será incluído na população adequada, substituindo o de pior aptidão, Figura~\ref{fig:inserir_aemt}, isso torna as populações sempre atualizadas, garantindo ao algoritmo uma conversão mais rápida.
+
+O método foi escolhido também devido a sua simplicidade e facilidade de executar no FPGA, uma vez que requer poucas alterações em relação a um algoritmo monoobjetivo. Além do baixo custo computacional adicional, dado que ao calcular um objetivo, este pode ser usado nas diferentes tabelas que dependem da mesma função. A Seção~\ref{sec:multiobjetivo_tabelas} apresenta como foi desenvolvido o AEMT para o Relé de Frequência, e a Seção~\ref{sec:metodo_aemt} apresenta os resultados obtidos.
+
+
+
+\section{Aumento de Eficiência de Algoritmos Evolutivos por paralelização}
+\label{sec:paralelismo}
+
+O modelo de programação tradicional trata os algoritmos como estruturas sequenciais. A forma de desenvolvimento de algoritmos limita se ao paradigma de programação. Nela o algoritmo é um conjunto de instruções armazenadas em memória, que devem ser seguidas sequencialmente para obter o resultado esperado.
+	
+Algoritmos sequenciais são limitados pela velocidade de processamento, esta é limitada fisicamente pelo consumo de energia e superaquecimento dos processadores. Para contornar essa barreira novas arquiteturas são desenvolvidas, permitindo que instruções não conflitantes sejam processadas simultaneamente, além de processadores com diversos núcleos que podem executar mais de uma tarefa em paralelo.
+	
+Mas a arquitetura não muda o fato, de que os algoritmos codificados são feitos pensando de forma sequencial. Por mais paralela que seja a arquitetura projetada a partir de um algoritmo sequencial, há aspectos inerentes do próprio algoritmo que limitam o nível de paralelização. Para ter um ganho de desempenho mais impactante é preciso que o algoritmo seja seja reprojetado desde seus elementos mais básicos de forma paralela. Para isso, deve-se identificar tarefas independentes que quando unidas têm a mesma função do algoritmo \cite{Grama2003}.
+	
+
+\subsection{Fundamentos de métodos de paralelização}
+\label{sec:divisao_tarefas}
+
+Para a criação de um algoritmo paralelo, pode ser usada como base uma versão sequencial ou pensar o problema desde o principio de forma paralela. O ideal é pensar no paralelismo que se pode produzir em relação ao problema, compreendendo o inteiramente e identificando as partes que podem ser paralelizadas \cite{Scott2011}.
+
+\subsubsection{Divisão de Tarefas}
+
+A divisão da computação em pequenos conjuntos é chamada de decomposição. Existem vários meios de efetuar a decomposição, citando os principais: decomposição por dados, decomposição recursiva, decomposição exploratória e decomposição especulativa. As decomposições exploratória e especulativa são geralmente utilizadas em problemas mais específicos, enquanto que as decomposições recursiva e por dados são amplamente utilizadas na maioria dos problemas.
+
+A granularidade é determinada pelo número e tamanho das tarefas pelo qual o problema é decomposto. Ela é fina quando as tarefas são decompostas em muitas tarefas de baixa complexidade e é grossa quando a decomposição é feita por meio de poucas tarefas com complexidade alta. Na prática, quanto mais uma tarefa aproxima-se de uma expressão simples, mais fina é sua granularidade e quanto maior o conjunto de operações contidas dentro de uma tarefa, mais grossa será \cite{Cormen2001}.
+
+\subsubsection{Técnicas de controle}
+\label{sec:tecnica_controle}
+
+Modelos de programação paralela podem ser divididos em dois grandes grupos, de acordo com a forma em que os processos interagem. A comunicação pode ser feita por troca de mensagens ou utilizando memória compartilhada (Figura~\ref{fig:memoria_compartilhada_distribuida}).
+
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{./figuras/memoria_compartilhada_distribuida.png}%
+\caption{Modelo de programação paralela: a) Troca de mensagem b) Memória compartilhada.}%
+\label{fig:memoria_compartilhada_distribuida}%
+\end{figure}
+
+
+\subsubsubsection{\textbf{Troca de mensagens}}
+
+No paradigma por troca de mensagens, também chamado \textit{message-passing}, cada processo possui um espaço de memória dedicado, em que os demais processos não possuem acesso, Figura~\ref{fig:memoria_compartilhada_distribuida}~(a). Isso evita acessos e escritas inválidas na memória e demais problemas de concorrência, uma vez que o processo original está ciente de todos os seus dados e das requisições feitas pelos demais processos.
+
+As requisições de dados entre processos distintos são feitas por mensagens solicitando dados, chamadas de \textit{send} e \textit{receive}, podendo ser ou não bloqueantes de acordo com o método utilizado. Esse paradigma é de relativamente fácil de ser utilizado em diferentes arquiteturas, resultando, na maioria dos casos, em bom desempenho independente do número de processadores. Existem várias bibliotecas que permitem a abordagem de passagem de mensagens, como P4, PVM (\textit{Parallel Virtual Machine}), \textit{Express}, \textit{Parmacs} e MPI (\textit{Message Passing Interface}) \cite{Scott2011} \cite{Foster1998}.
+
+\subsubsubsection{\textbf{Memória compartilhada}}
+
+Na paralelização com memória compartilhada, a comunicação entre os processos é implícita, uma vez que a mesma memória pode ser acessada por todos processadores, como mostrado na Figura~\ref{fig:memoria_compartilhada_distribuida} (b), não são necessárias funções específicas para comunicação. 
+
+É um modelo voltado para aplicações de alto desempenho, em que é possível ter vários processos simultâneos sincronizados. Em diferentes arquiteturas pode ser necessário uso de semáforos e outras técnicas de controle para evitar acessos indevidos. Na implementação do AE, diferentes indivíduos são criados simultaneamente e todos com acesso a memória que armazena a população, o controle de escrita é feito pelo próprio processo do indivíduo que é criado com área de escrita já definida.
+
+
+\subsubsection{Métricas de desempenho}
+\label{sec:metrica_desempenho}
+
+A eficiência de um algoritmo paralelo é medida em função do desempenho de um algoritmo sequêncial para a solução do mesmo problema dada a mesma entrada. A avaliação deve considerar o número de processos em que foi dividido o algoritmo, o tempo perdido em funções que não puderam ser paralelizadas e no gerenciamento do paralelismo.
+
+Na Equação~\ref{eq:speedup}, o \textit{speedup}, $S$ é dado pela razão entre o tempo de execução do algoritmo sequêncial, $T_s$, e o tempo de execução do algoritmo paralelo, $T_p$, e mede o desempenho do algoritmo paralelo.
+
+\begin{equation}
+	S  = \frac{T_s}{T_p}
+	\label{eq:speedup}
+\end{equation}
+
+O \textit{speedup} pode ser maior que o número de processadores, super-linear, em casos que o uso de mais memória simplifique etapas do processamento, evitando o acesso a memória de menor velocidade. A Equação \ref{eq:eficiencia} define a eficiência $E$ de um algoritmo paralelo como sendo a razão do \textit{speedup} pelo número de processadores $P$
+\begin{equation}
+	E  = \frac{S}{P} .
+	\label{eq:eficiencia}
+\end{equation}
+O ideal é atingir 100\% ($E = 1$) de eficiência. No entanto isso dificilmente é possível, os processadores não podem dedicar-se inteiramente ao problema, pois estes realizam também o gerenciamento das interações entre processos, o que não ocorre no paradigma sequencial \cite{Scott2011}.                                                                  						               
+
+\subsection{Algoritmos Evolutivos Paralelos}
+\label{sec:ag_paralelo}
+
+Pela forma como são construídos, os AEs são altamente paralelizáveis, o que permite reduzir significativamente o tempo de execução do algoritmo. Diferentes soluções podem ser avaliadas de forma independente, e a complexidade de gerenciamento é muito baixa, uma vez que cada solução contém a informação relacionada há uma diferente instância do problema \cite{Cantu-Paz1997}.
+
+De um modo geral, a função de avaliação toma maior parte do tempo de processamento em um AE. Partindo do princípio de que cada solução é independente, é possível dividir o AE de acordo com o número de indivíduos por geração, o que tornará o paralelismo efetivo visto que toda a parte de avaliação será paralelizada. Podem ser adicionados parâmetros extras para melhor aproveitar a arquitetura paralela, dividindo os indivíduos em diferentes populações é preciso levar em conta a quantidade e o tamanho de populações criadas, além de como será feita a interação entre populações de processos distintos \cite{Alba2005}.
+
+Se o AE vai ser executado em um FPGA ou em uma rede computadores deve se levar em conta as característica de cada arquitetura. Considerando o FPGA 	com unidades de processamento mais básicas e com baixo custo para a troca de informação entre processos, ao contrário de uma arquitetura em rede, na qual os processos podem ser bastante complexos, porém possuem grande custo de comunicação \cite{Le2006}.
+	
+AEs paralelos são classificados de acordo com a divisão das subpopulações, pela forma com que elas interagem e como são feitas as migrações entre diferentes instâncias do problema. Das principais classificações de AEs paralelos é possível citar \cite{Alba2005}:
+
+\subsubsection{População simples boss-worker}
+\label{sec:mestre_escravo}
+
+A implementação mais básica de um AE paralelo, é distribuir o cálculo de função objetivo em diferentes processos, enquanto um processo principal coordena a população e criação de novos indivíduos. Assim o espaço de busca do AE é o mesmo de um método serial, porém o \textit{speedup} conseguido ao paralelizar a função objetivo é significativo gerando grande diminuição do tempo de processamento.
+
+O desempenho de um AE paralelo \textit{boss-worker} é relacionado ao tempo de cálculo da função objetivo. O processo \textit{boss} deve ser capaz de suprir os demais com novos indivíduos, evitando que fiquem ociosos, o mesmo cuidado deve ser tomado com o \textit{boss} para que ele não perca tempo esperando os resultados. O tempo de comunicação entre os processos é essencial para isso, o que torna essa classificação ideal para FPGAs uma vez que os processos executam todos no mesmo circuito integrado.
+
+\subsubsection{Múltiplas populações}
+\label{sec:multiplas_populacoes}
+	
+O AE paralelo de múltiplas populações é a implementação mais comum, utilizada em arquiteturas mais sofisticadas com alto poder de processamento, porém com maior custo de comunicação. As interações entre populações, chamadas de migrações, podem ser controladas por parâmetros como frequência, número de imigrantes e método de seleção \cite{Alba2005}.
+
+Os parâmetros que mais influenciam a eficiência do método são o tamanho de cada população e os efeitos da migração. Uma abordagem com pouca migração não seria, em termos de resultados, muito diferente de uma implementação serial com o mesmo número de indivíduos. Assim, compensa aumentar o número de migrações conferindo um melhor variedade de soluções, mesmo ao custo do aumento de comunicação e gerenciamento do AE \cite{Alba2005}.
+
+O uso de AEs paralelos multipopulacionais, permite a redução do tamanho da população, quando comparada ao AG serial. O conhecimento prévio de genes que possuem relações entre si, também chamados \textit{building blocks} \cite{Goldberg2002}, ajuda na criação de populações iniciais. Deixando cada população se especializando em uma parte do problema, garantindo convergência rápida, mesmo com taxas de migração baixas. Porém, em problemas mais complexos ou de larga escala, não costuma ser ter o conhecimento prévio de \textit{building blocks}.
+
+A escolha de quais indivíduos devem migrar deve ser levada em conta. Em populações com muita diversidade, escolher os imigrantes e como eles serão incorporados na população receptora é um fator importante. A pressão de seleção de um AG influência na velocidade de convergência de uma população. Uma convergência muito lenta ou rápida pode fazer o algoritmo falhar. Visto que, as migrações influenciam na pressão de seleção \cite{Alba2005} \cite{Goldberg2002}, a escolha dos imigrantes pode ser aleatória ou baseada na aptidão deles.
+
+\subsubsection{AG Paralelo Hierárquico Híbrido}
+
+Os sistemas híbridos podem ser construídos combinando características de AGs paralelos. Também chamados de hierárquicos, pois um nível gerencia o nível logo abaixo. O AG Paralelo Hierárquico combina as qualidades dos modelos para obter melhor desempenho ao custo do aumento da complexidade na modelagem e controle do algoritmo\cite{Alba2005}.
+
+Com essa hierarquia, os indivíduos podem migrar para diferentes populações, aumentando o espaço amostral destas,  visando melhorar a qualidade das soluções. Na combinação do mestre-escravo com o multipopulacional, a migração é feita entre ilhas de indivíduos e a avaliação dos mesmos é feita em paralelo, estratégia adequada nos casos do cálculo da função objetivo ser muito custoso \cite{Cantu-Paz1997}.
+
+\subsection{Aspectos de paralelização em hardware}
+
+AEs demandam tempo para que seja encontrada a solução adequada ao sistema, até que a população convirja para uma valor ótimo, são necessárias diversas gerações. No algoritmo desenvolvido, são avaliados 25000 indivíduos a cada nova janela do sinal, considerando a versão com 500 gerações de 50 indivíduos cada. 
+
+Uma vez que os AEs são altamente paralelizáveis, com operações simples que são executadas repetidas vezes, o processo de criação e avaliação do indivíduo, é possível executá-las de forma simultânea sem restrições ao funcionamento do método. Teoricamente, é possível avaliar ao mesmo tempo todos os indivíduos da mesma população, porém devem ser considerados os limites do hardware em questão.
+
+O funcionamento do hardware configurável é explicado no Capítulo~\ref{cap:fpga}. A Seção~\ref{sec:util_fpga} trata do funcionamento do algoritmo em hardware, explicando as divisões de tarefas e o controle do paralelismo.
+
+\section{Considerações}
+\label{sec:consideracoes_ag}
+
+AEs permitem uma busca exploratória ampla mesmo que o conjuto de soluções seja variado. O AE possibilita a evolução de soluções promissoras em direção à melhor solução. No método proposto (Seção~\ref{sec:alg_desenvolvido}), a avaliação de frequência é feita a intervalos constantes, uma nova iteração do AE pode utilizar o resultado anterior como ponto de partida para a nova estimação. Os indivíduos podem ser avaliados de forma independente, o que facilita o desenvolvimento do algoritmo de forma paralela, já visando o desenvolvimento para FPGAs. 
+
+O uso de modelos multiobjetivos, como o AEMT, aumentam a eficiência e flexibilidade do relé, tornando-o mais tolerante em caso de quedas de fase. É possível implementar o AEMT de forma paralela no FPGA, com os diferentes objetivos calculados de forma simultânea. O Capítulo~\ref{cap:fpga} apresenta os FPGAs como uma opção eficiente e flexível de desenvolvimento e paralelização de AEs em aplicações de tempo real.

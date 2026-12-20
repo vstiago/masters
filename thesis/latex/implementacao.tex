@@ -1,0 +1,401 @@
+\chapter{Desenvolvimento da proposta de estimador de Amplitude, Frequência e Fase}
+\label{cap:implementacao}
+
+Neste capítulo são apresentados detalhes do desenvolvimento do algoritmo, buscando apontar as razões dadas para cada opção de desenvolvimento utilizada. Na Seção~\ref{sec:est_dados} é detalhada a precisão dos dados e a forma como são calculados. A Seção~\ref{sec:alg_desenvolvido} refere-se ao algoritmo e como foi feito para se conseguir eficiência nas operações. A Seção~\ref{sec:util_fpga} trata da utilização do FPGA quanto ao número de portas utilizadas além de hardware dedicado. A Seção \ref{sec:regularizacao} trata do método de redução de espaço de busca utilizado. A Seção~\ref{sec:mod_multiobjetivo} diz respeito à adição de um componente multiobjetivo ao sistema tratando as três fases de onda de forma simultânea. Por fim, a Seção \ref{sec:consideracoes_desenvolvimento} resume as técnicas utilizadas para o desenvolvimento do projeto.
+
+\section{Estrutura de dados}
+\label{sec:est_dados}
+
+A estrutura de dados criada foi pensada para maximizar a eficiência das operações quando aplicadas em um FPGA, visando limitar as operações matemáticas a funções de soma, subtração e deslocamento de \textit{bits}. A precisão de cada valor representado, dado pelo número de \textit{bits} utilizados, foi obtida com base na precisão necessária, e adaptada conforme a obtenção de resultados no decorrer do projeto.
+
+\subsection{Entrada de dados}
+
+O sinal trifásico obtido da rede elétrica, na frequência nominal de 60 Hz, é recebido por um conversor analógico-digital com 16 \textit{bits} de precisão para cada fase do sinal. Não é do escopo desse projeto o tratamento do sinal analógico, sendo que o algoritmo passa a considerar apenas após a sua digitalização. 
+
+Um valor do sinal digitalizado é salvo a cada 1,3 ms, em uma frequência de amostragem de cerca de 770 Hz é possível conseguir 15 amostras para cada ciclo completo do sinal. Os dados são salvos em um vetor e atualizados a cada nova amostra. Possuindo 15 valores, com 16 \textit{bits} cada, estes serão usados na comparação com o valor gerado pelo AG.
+
+
+\subsection{Representação dos indivíduos}
+
+No AG, cada indivíduo representa uma possível solução. A complexidade da avaliação de cada indivíduo afeta diretamente o desempenho do algoritmo e a utilização de área do FPGA. Assim, os valores representados devem ser pensados de modo a maximizar a qualidade do resultado e minimizar a complexidade da avaliação. Cada indivíduo da população possui as seguintes características:
+
+\subsubsection{Frequência} 
+
+A frequência é o parâmetro que apresenta maior variabilidade durante a execução do algoritmo. O parâmetro opera consigo mesmo, definindo diferentes valores para cada instante de tempo, juntamente com o ângulo de fase para determinar o seno da onda no momento em questão. 
+
+São utilizados 24 \textit{bits} para representar a frequência, sendo que ao operar com o ângulo de fase apenas os 16 \textit{bits} mais significativos de cada instante são considerados. Os \textit{bits} menos significativos são utilizados para diminuir erros de aproximação, que acontecem devido a somas sucessivas, para se conseguir valores de tempo mais altos. 
+
+O valor representado no cromossomo, $f_i$ equivale à frequência do sinal no instante $t = 8$, com $f_i = [0..2^{24}-1]$ representando frequências entre 0 Hz até a frequência de amostragem, $F_A = 769,23 Hz$, para se obter o valor real em função do cromossomo temos
+
+
+\begin{eqnarray}
+\frac{8 f}{F_A} = \frac{f_i}{2^{n_b}} \nonumber \\
+f = \frac{f_i}{8} . \frac{F_{A}}{2^{n_b}},
+\label{eq:calc_freq_real}
+\end{eqnarray}
+em que $f_i$ é o valor representado no cromossomo, referente ao instante da oitava amostra, $f$ é o valor de frequência real, com base na frequência de amostragem, $F_A = 769,23$, e no número de \textit{bits} da representação $n_b = 24$. O uso da frequência no instante $t = 8$ é detalhado na Seção~\ref{sec:func_objetivo} referente ao cálculo da função objetivo.
+
+\subsubsection{Ângulo de fase}
+
+Representa o ângulo do sinal no instante inicial da janela amostrada, $T = 0$. Ao operar com a frequência retorna o ângulo do instante em questão, $T > 0$, que será usado no cálculo do seno. A precisão do ângulo de fase é limitada pela precisão do sinal de entrada, sendo que não ocorre ganho a partir do momento em que o número de \textit{bits} é maior que a precisão da entrada. Também é limitado pela quantidade de memória, uma vez que a cada bit adicionado o tamanho da tabela de senos dobra para representar mais valores. No relé padrão são usados 16 \textit{bits} de precisão.
+	
+\subsubsection{Amplitude}
+
+Multiplicada pelo seno, obtido dos valores anteriores, retorna um dos valores a ser comparados com a amostra real de sinal. Assim como o ângulo de fase, é limitada pela precisão da entrada. Sendo que a partir do momento que a precisão da amplitude é maior que a do sinal, o cálculo passa a ser desnecessário, pois não há como garantir precisão maior que a da entrada. São usados 16 \textit{bits} de precisão assim como a precisão do seno, uma vez que aumentar essa precisão geraria uma maior complexidade dos multiplicadores utilizados.
+	
+\subsubsection{Aptidão}
+
+O valor que define a qualidade de um indivíduo quando comparado ao sinal real. É obtido com a soma das diferenças entre as amostras reais e as geradas pelos parâmetros anteriores. Matematicamente não há como esse valor passar de cinco \textit{bits} a mais da precisão do sinal de entrada, sendo assim são usados 24 \textit{bits}, visto que as operações de soma são simples e não apresentam grande consumo de área do FPGA.
+	
+\section{Projeto de Algoritmo Genético paralelizado em FPGA}
+\label{sec:alg_desenvolvido}
+
+O AG proposto inicia com uma população aleatória, com indivíduos espalhados pelo espaço amostral. O processamento reinicia a cada nova janela, com a obtenção de uma nova amostra. O Algoritmo segue conforme o fluxograma da Figura~\ref{fig:fluxograma}, seguindo as etapas de Inicialização, Processamento e Resultado.
+
+\begin{figure}%
+\center
+\includegraphics[width=.80\columnwidth]{./figuras/AG.png}%
+\caption{Fluxograma do algoritmo.}%
+\label{fig:fluxograma}%
+\end{figure}
+
+Dado que o AG é voltado para um sistema de tempo real, não se pode ter a condição de parada dependente das condições de entrada ou de processamento, assim para garantir a exibição do resultado, a condição de parada é fixa sendo atingida ao inicio de uma nova janela, independente da qualidade da resposta alcançada.
+
+\begin{figure}%
+\center
+\includegraphics[width=.80\columnwidth]{./figuras/processamento_paralelo.png}%
+\caption{Processamento paralelo.}%
+\label{fig:processamento_paralelo}%
+\end{figure}
+
+A Figura~\ref{fig:processamento_paralelo} explicita o processamento paralelo de indivíduos, baseado na arquitetura mestre-escravo com o processamento sendo controlado por uma instância superior e a avaliação de indivíduos em instâncias menores. No FPGA foram testadas versões com 1, 2 e 4 indivíduos gerados e avaliados simultaneamente. Novos indivíduos são gerados usando os operadores genéticos destacados na Figura~\ref{fig:gerar_individuo} e o algoritmo continua até atingir a condição de parada. 
+
+\begin{figure}%
+\center
+\includegraphics[width=.80\columnwidth]{./figuras/gerar_individuo.png}%
+\caption{Geração do indivíduo.}%
+\label{fig:gerar_individuo}%
+\end{figure}
+
+
+\subsection{Operadores utilizados}
+
+Os operadores genéticos são responsáveis por gerar a nova população, com base na população anterior. Eles foram alterados de forma a simplificar operações executadas no FPGA. São eles:
+
+\subsubsection{Elitismo}
+
+O elitismo garante que o melhor indivíduo da população atual continue na próxima, evitando que uma boa solução se perca durante o processamento. Funciona armazenando seus dados em um elemento fixo da população, no caso o primeiro indivíduo, e fazendo com que os próximos operadores substituam apenas os outros indivíduos da população. É ativado sempre que a função objetivo encontra um indivíduo com aptidão melhor que a do indivíduo atualmente tido como o melhor. Quando se inicia uma nova população (quadro "Nova População" na Figura~\ref{fig:fluxograma}), o melhor indíviduo da população anterior é mantido, da mesma forma em que quando uma iteração do AG é concluída e inicia-se uma nova janela o melhor indíviduo da janela anterior é usado como base para a nova população.
+
+\subsubsection{Torneio}
+
+Utilizado para selecionar indivíduos da população atual, que serão usados no próximo operador. O torneio seleciona dois pares aleatoriamente e fica com o melhor de cada par. Os dois melhores indivíduos são passados para o próximo operador.
+
+\subsubsection{Cruzamento}
+
+Responsável por criar um indivíduo para a próxima geração com base nos vencedores do torneio. Ao contrário do cruzamento por corte (Figura~\ref{fig:cruzamento_pontos}), os componentes do indivíduo, frequência, amplitude e fase, são mesclados de forma independente, de modo que \textit{bits} referentes à amplitude, não se misturem com \textit{bits} relacionados frequência ou ângulo de fase no novo indivíduo. Cada componente é criado com base nos componentes dos pais podendo gerar cinco valores distintos com igual probabilidade.
+
+\begin{figure}%
+\center
+\includegraphics[width=.60\columnwidth]{./figuras/cruzamento.png}%
+\caption{Cruzamento por característica.}%
+\label{fig:cruzamento}%
+\end{figure}
+
+A Figura~\ref{fig:cruzamento} ilustra a os possíveis dos valores do novo cromossomo, em relação aos cromossomos dos pais, $x_i^t$ e $x_j^t$. Os valores possíveis, além dos próprios $x_i^t$ e $x_j^t$, são a média entre os dois valores, $x_i^t+\delta^t$, e os valores distantes dos pais $x_i^t-\delta^t$ e $x_j^t+\delta^t$, com $\delta^t=\frac{x_j^t-x_i^t}{2}$ , sendo um dos cinco valores escolhido de forma aleatória para cada componente.
+
+\subsubsection{Mutação}
+
+Após a criação do novo indivíduo pelo operador de cruzamento, acontece a operação de mutação. Baseada em uma função de probabilidade são feitas alterações no indivíduo gerado. No AG é usada uma probabilidade de 20\% de mutação para cada um dos componentes básicos do indivíduo (frequência, ângulo de fase e amplitude) de forma independente. Caso um valor seja escolhido para mutação é feita uma soma ou subtração de uma constante ao valor atual do componente. A mutação é focada apenas em alterações pontuais evitando grandes alterações para que o indivíduo não divirja muito dos indivíduos geradores.
+
+\subsection{Função objetivo}
+\label{sec:func_objetivo}
+
+A função objetivo deve avaliar os indivíduos de forma prática e rápida. A função
+\begin{equation}
+Aptidao = \sum_{t = 0}^{N-1}{|Sinal(t) - V_m. sen(2\pi f \frac{t}{F} + \phi)|},
+\label{eq:funcao_objetivo}
+\end{equation}
+retorna exatamente a aptidão do indivíduo, servindo como estimador de quão próximo o indivíduo está do estado atual do sinal. Sendo: $Sinal$ o vetor contendo as ultimas $N$ amostras da rede elétrica; $V_m$, $f$ e $\phi$ respectivamente o valor de amplitude, frequência e ângulo de fase que o indivíduo representa e $F$ a frequência de amostragem dos dados.
+ 
+\begin{table}%
+\center
+\caption{Codificação de parâmetros proposta inicialmente no projeto.}
+\begin{tabular}{lccc}
+\hline
+Parâmetro & No. de \textit{bits} & Valores Inteiros & Valores Reais \\
+\hline
+\hline
+ $V_m$ & $8$ & $[0; 255]$ & $[2,5; 12,5]$ \\
+ $f$ & $8$  & $[0; 255]$ & $[58,0; 62,0]$ \\ 
+ $\phi$ & $9$ & $[0; 511]$ & $[0; 2\pi]$ \\ 
+\hline
+\end{tabular}
+\label{tab:cod_parametro}
+\end{table}
+
+Num primeiro momento foi usada uma abordagem em que os parâmetros do indivíduo eram usados como índice em tabelas, estas retornariam os valores já calculados. Cada operação era pré-calculada e armazenada em memória no momento de programação do FPGA. Ao invés de executar a operação os parâmetros eram usados como endereçamento para conseguir o resultado na memória. 
+
+No caso, a operação $2\pi f \frac{t}{F} + \phi$ contida na Equação~\ref{eq:funcao_objetivo} seria calculada passando os parâmetros de frequência, tempo, e fase para a memória, a fim de se chegar ao valor do seno. Os valores de seno e amplitude eram concatenados para gerar o endereço que retornaria o valor do sinal. Essa abordagem, usando parâmetros como endereços, gerou um atraso referente ao acesso aos dados da memória, além de muitas combinações repetidas que aumentaram o tamanho da memória em função da precisão dos parâmetros usados.
+
+Em uma nova abordagem, os dados são representações discretas de valores reais, ao invés do valor em si, eles são representados em escalas para serem usados no cálculo da função, é o caso dos valores de frequência, tempo e ângulo de fase que quando operados entre si retornam um índice da memória de senos e da amplitude que ao multiplicar pelo valor de seno retorna um valor na escala recebida do conversor analógico digital. 
+
+O modelo do sinal gerado, a função senóide na Equação~\ref{eq:funcao_objetivo}, pode ser calculado usando as funções
+\begin{eqnarray}
+\label{eq:func_freq}
+\omega(f, t) = 2\pi f \frac{t}{F}, \\
+\label{eq:func_theta}
+\theta(\omega, \phi) = \omega + \phi, \\
+\label{eq:func_seno_theta}
+S(\theta) = sen(\theta), \\
+\label{eq:func_ampl_seno}
+V(V_m,S) = V_m S. 
+\end{eqnarray}
+A Equação~\ref{eq:func_freq} visa calcular os valores da frequência angular para cada instante de tempo. A representação de $\omega$ se dá em função da frequência de amostragem $F$, fixada em 769,23 Hz. O cromossomo $f$ equivale ao valor do parâmetro $\omega$ no instante $t = 8$, assim, pode-se calcular com maior precisão e rapidez os outros valores de $\omega(t)$. Para determinar os demais valores de $\omega(t)$, o procedimento mais simples seria a soma em cadeia, em que cada valor só poderia ser calculado após todos seus antecessores já estivessem calculados, conforme o exemplo a seguir:
+\begin{eqnarray}
+\omega(2) = \omega(1) + \omega(1) \nonumber \\
+\omega(3) = \omega(2) + \omega(1) \nonumber \\
+\omega(4) = \omega(3) + \omega(1) \nonumber \\
+\dots \nonumber \\
+\omega(14) = \omega(13) + \omega(1). 
+\label{eq:soma_pipeline}
+\end{eqnarray}
+
+Porém, uma soma via deslocamentos de \textit{bits} (operador $>>$ \cite{Schildt2006}), mostra-se mais eficiente, conforme ilustrado a seguir:
+\begin{eqnarray}
+\omega(4) = \omega(8) >> 1 \nonumber \\
+\omega(2) = \omega(4) >> 1 \nonumber \\
+\omega(1) = \omega(2) >> 1 \nonumber \\
+\omega(0) = 0. 
+\label{eq:soma_paralela0}
+\end{eqnarray}
+
+Na prática, o FPGA apenas redireciona as conexões, uma vez que não é necessário passagem de \textit{carry}, como na operação de soma, assim o descolacamento é feito sem atraso. Os próximos valores seriam calculados através de somas:
+\begin{eqnarray}
+\omega(3) = \omega(2) + \omega(1) \nonumber \\
+\omega(5) = \omega(4) + \omega(1) \nonumber \\
+\omega(6) = \omega(4) + \omega(2) \nonumber \\
+\omega(9) = \omega(8) + \omega(1) \nonumber \\
+\omega(10) = \omega(8) + \omega(2) \nonumber \\
+\omega(12) = \omega(8) + \omega(4), 
+\label{eq:soma_paralela1}
+\end{eqnarray}
+os valores mais complexos necessitam de duas somas:
+\begin{eqnarray}
+\omega(7) = \omega(4) + \omega(2) + \omega(1) \nonumber \\ 
+\omega(11) = \omega(8) + \omega(2) + \omega(1) \nonumber \\
+\omega(13) = \omega(8) + \omega(4) + \omega(1) \nonumber \\
+\omega(14) = \omega(8) + \omega(4) + \omega(2). 
+\label{eq:soma_paralela2}
+\end{eqnarray}
+
+Com somas independentes, os valores de frequência para cada instante da janela são calculados em um ciclo de processamento, podendo então ser adicionados ao ângulo de fase para se calcular as Equações \ref{eq:func_theta} e \ref{eq:func_seno_theta}.
+
+Com as restrições de valores de frequência, Tabela \ref{tab:cod_parametro_final}, os valores obtidos das Equações~\ref{eq:soma_paralela0}, ~\ref{eq:soma_paralela1} e \ref{eq:soma_paralela2} são distribuídos por um ciclo completo de onda, valores indo de 0 a $2\pi$, igualmente espaçados de acordo com a frequência representada. Isso torna o acesso aos dados da memória de seno fragmentado por toda a sua extensão, o que permite dividi-la em 16 memórias menores acessadas de forma independente, sem prejudicar o desempenho ao efetuar múltiplos acessos. De fato, quando se aumenta o paralelismo de indivíduos processados simultaneamente, torna-se necessário a replicação da memória para manter o desempenho. Isto se torna o gargalo do sistema, pois dificulta o aumento da precisão do ângulo e o paralelismo de indivíduos.
+
+\begin{table}%
+\center
+\caption{Codificação final de parâmetros.}
+\begin{tabular}{lcccc}
+\hline
+Parâmetro & No. de \textit{bits} & Valores Inteiros & Valores Reais & Valores Restritos\\
+\hline
+\hline
+ $V_m$ & $16$ & $[0; 65365]$ & $[0 V; 2,0 V)$ & $[0,50 V; 1,50 V]$\\
+ $f$ & $24$ & $[0; 2^{24}-1]$ & $[0 Hz; 96,15 Hz)$ & $[55,0 Hz; 65,0 Hz]$\\ 
+ $\phi$ & $16$ & $[0; 65365]$ & $[0; 2\pi)$ & \\ 
+\hline
+\end{tabular}
+\label{tab:cod_parametro_final}
+\end{table}
+
+
+
+Por fim, na última etapa, ocorre a multiplicação da amplitude pelos valores de seno, Equação~\ref{eq:func_ampl_seno}, estes calculados para cada instante de tempo. A representação desses valores é feita de forma que, quando multiplicados, o resultado esteja na mesma escala do sinal amostrado na entrada, evitando conversões desnecessárias.
+
+Conforme a evolução dos testes e adaptações dos parâmetros, chegou-se a configuração final, apresentada na Tabela~\ref{tab:cod_parametro_final}. Os intervalos descritos na coluna "Valores Restritos" representam o espaço de busca inicial do AG, podendo este explorar valores além dessas faixas conforme as condições do sinal.
+
+
+\section{Paralelização em FPGA}
+\label{sec:util_fpga}
+
+Os recursos básicos de um FPGA são os blocos lógicos, que são usados para criar funções combinatórias, além de circuitos específicos atuando como memórias e DSPs. O AG precisa balancear a qualidade da estimação com a quantidade de blocos lógicos utilizados. 
+
+Paralelizar a geração de todos os indivíduos iria requisitar muitos recursos excedendo as capacidades dos FPGAs. A Tabela~\ref{tab:req_minimo} mostras os requisitos mínimos para o funcionamento do AG com diferentes níveis de paralelismo no nível de indivíduos, para p = 4 tem-se um resultado próximo a p = 2 visto que foi sintetizado em um FPGA com diferentes características.
+
+\begin{table}%
+\center
+\caption{Requisitos mínimos do AG.}
+\begin{tabular}{lccc}
+\hline
+Característica &  \multicolumn{3} { c } {Requisitos} \\
+& \textit{p} = 1 & \textit{p} = 2 & \textit{p} = 4 \\
+\hline
+\hline
+Funções Combinatórias & 5.339 & 9.205 & 9.192 \\
+\textit{Bits} de Memória & 404,736 & 408.064 & 305.664 \\
+Registradores & 2,989 & 3.032 & 3.031 \\
+DSPs & 16 & 32 & 32 \\
+Desempenho (ms) & 0,355 & 0,177  & 0,089 \\
+FPGA & F1 & F1 & F2 \\
+Preço & US\$ 995 & US\$ 995 & US\$ 1.995 \\
+%Preço & 1.325,00 & 6.680,01 & 5.130,02 \\
+
+\hline
+\end{tabular}
+\label{tab:req_minimo}
+\end{table}
+
+O valor apresentado na linha de Desempenho da Tabela~\ref{tab:req_minimo} é o tempo médio que o AG leva para chegar a valores com erro abaixo de 0,1 \% para condições normais de operação, não apresentando grande desvio da média para casos de falta no sinal.
+
+\begin{table}%\
+\center
+\caption{Características dos FPGAs.}
+\begin{tabular}{lccc}
+\hline
+FPGA & F1 / Altera & F2 / Altera  & F3 / Altera \\
+& ep2S60f672c3 & ep2s180f1508c5 & ep4sgx230kf40c2n \\
+\hline
+\hline
+
+Blocos Lógicos & 60k & 180K & 680k \\
+Pinos & 493 & 1.171 & 1.517 \\
+\textit{Bits} de Memória & 2,5M & 9,3M & 22,4M \\
+DSPs   & 288 & 768 & 1,360 \\
+& (9x9 \textit{bits}) & (9x9 \textit{bits}) & (18x18 \textit{bits}) \\
+Preço & US\$ 995 & US\$ 1,995 & US\$ 4,495 \\
+\hline
+\end{tabular}
+\label{tab:fpga_type}
+\end{table}
+
+Para efeitos de comparação, a Tabela~\ref{tab:fpga_type} apresenta diferentes FPGAs da família Stratix, desenvolvidos pela Altera. As versões com um e dois indivíduos em paralelo foram testadas no FPGA F1, enquanto a versão com quatro indivíduos só foi suportada a partir do FPGA F2.
+
+\subsection{Componentes}
+
+A Figura~\ref{fig:rele_scheme} contém os principais elementos do Relé desenvolvido: \textit{DataInput} um bloco de memória simulando a entrada de dados, os sinal gerado previamente é convertido para binário e armazenado no FPGA; \textit{Relé} o relé em si com código referente ao AG; e por fim, \textit{Send80bits} um bloco de saída para comunicação serial. Existem outros blocos para tratar a entrada através de botões no FPGA e exibir dados nos \textit{displays} mas foram omitidos por não serem necessários ao funcionamento sendo usados apenas em casos de depuração.
+
+\begin{figure}%
+\includegraphics[width=\columnwidth]{figuras/rele_scheme.png}%
+\caption{Blocos principais do relé.}%
+\label{fig:rele_scheme}%
+\end{figure}
+
+Nos testes executados o sinal de entrada é armazenado na memória do FPGA, ele recebe como entrada um sinal da porta serial, \textit{SerialIn}, que reinicia o sistema, um sinal de relógio, \textit{clock}, para sincronia e um sinal de pronto, \textit{readRequest}, para avançar para o próximo dado na memória. Como saída, retorna uma amostra do sinal, \textit{data\_out}, que é lida sequencialmente pelo relé. Numa versão prática, a memória deveria ser substituída por um Conversor Analógico Digital (ADC - \textit{Analog-to-Digital Converter}) e o sinal viria diretamente da rede elétrica.
+
+O relé recebe o sinal do bloco anterior e, ao receber um aviso para leitura, \textit{read}, atualiza a janela avaliada e reinicia o processamento do AG. O sinal de relógio, \textit{clock}, serve de sincronia e o sinal da serial reinicia o algoritmo. Após o processo o relé atualiza as saídas: 
+\begin{itemize}
+	\item \textbf{\textit{freq}} - frequência estimada;
+	\item \textbf{\textit{ampl}} - amplitude;
+	\item \textbf{\textit{fase}} - ângulo de fase;
+	\item \textbf{\textit{aptidao}} - aptidão do melhor indivíduo.
+\end{itemize}     
+E então, envia um sinal, \textit{ready}, para o controlador da serial avisando o término.
+
+O controlador recebe os dados, \textit{entrada}, e os envia via porta serial, \textit{SerialOut}, ao fim do envio o controlador realimenta os blocos de dados e do relé para iniciar o processo na nova janela, \textit{done}.
+
+\subsection{Processos}
+
+O Relé possui quatro processos trabalhando simultaneamente:
+\begin{itemize}
+	\item \textbf{AG} - é o processo principal, em que os indivíduos são gerados e a aptidão é calculada;
+	\item \textbf{GeraIndices} - responsável por ler os valores pseudoaleatórios da memória, a cada iteração lê mais dez valores que serão utilizados pelo AG para o torneio, cruzamento e mutação;
+	\item \textbf{Timer} - responsável por contar o tempo e acordar o processo que atualiza o sinal lido;
+	\item \textbf{InicializaSinal} - Lê o sinal de entrada e atualiza o vetor de sinal.
+\end{itemize}
+
+O AG é uma máquina de estados finitos com cinco estados, executando continuamente, o estado é reiniciado externamente a cada atualização da janela do sinal:
+
+\begin{figure}%
+\center
+\includegraphics[width=.70\columnwidth]{figuras/MEF_AG.png}%
+\caption{Máquina de estados finita do AG.}%
+\label{fig:mef_ag}%
+\end{figure}
+
+\begin{itemize}
+	\item \textbf{Inicializa} -  Aqui, o AG inicia a população zero, com valores vindo de vetores com números aleatórios, este estado alterna com o estado Espera até que os 30 indivíduos tenham sido inicializados;
+	\item \textbf{Espera} - Um ciclo é desperdiçado para que se calcule a aptidão do indivíduo;
+	\item \textbf{Seleciona} - é feito o torneio com os indivíduos da população anterior;
+	\item \textbf{Calcula} - cruzamento e mutação do novo indivíduo, este vai para a avaliação de aptidão;
+	\item \textbf{Avalia} - verifica a validade dos valores, controla a troca de geração e serve como espera para calcular a aptidão.
+\end{itemize}
+  
+
+\section{Método de Regularização}
+\label{sec:regularizacao}
+
+Devido à má formação da onda no momento da queda de tensão ou sobrecarga do sistema, a função objetivo perde a capacidade de bem representar o sinal. Para contrabalançar essa mudança brusca pontual foi adicionado um sistema de regularização baseado na inércia do gerador. 
+
+Regularização é uma técnica utilizada em diferentes campos de pesquisa (problemas inversos, estatistica, aprendizado de máquina), para resolver problemas de desvio na estimação ou para evitar especialização excessiva, \textit{overfitting}, em que uma heurística se adapta extritamente a uma instância do problema. Basicamente, informação relevante do domínio do problema é adicionada à formulação do algoritmo, com o objetivo de prevenir soluções inadequadas. Essencialmente, a regularização é uma maneira formal de penalizar soluções complexas, que utilizariam parâmetros desnecessários, favorecendo a estimação de modelos mais simples, que teoricamente se fixariam nos parâmetros indispensáveis. Restrições podem envolver suavização de arestas \cite{Monaco2009} ou limitação da faixa de variação dos parâmetros \cite{Golub1999}.
+
+Tais métodos são utilizados para orientar o processo de busca, para que as soluções consistentes com requisitos práticos de problema tenha preferência. Um método de regularização é em geral, baseado na manutenção de uma condição para manter um número em uma faixa aceitável de valores ou impondo suavidade para uma variação de parâmetro \cite{Engl1996}.
+
+Regularização para estimação de frequência em SEP pode ser derivada da Equação de Swing \ref{eq:swing}, que mostra a variação de frequência dependendo da constante de inércia do gerador \cite{Stevenson1982}
+
+\begin{equation}
+\frac{2H}{w_s} \frac{d^2\delta}{dt^2} = P_m - P_e,
+\label{eq:swing}
+\end{equation}
+
+\begin{equation}
+w_s = \frac{d\delta}{dt} ,
+\label{eq:swing2}
+\end{equation}
+
+em que $P_m$ e $P_e$ são respectivamente a potência mecânica e elétrica, $\delta$ é a posição angular do rotor em radianos e $w_s$ é o sua velocidade em rad/s. Assim, a variação de frequência, $\Delta f$, pode ser aproximada por:
+
+\begin{equation}
+\Delta f = f_0 \frac{P_m - P_e}{2H} \Delta t,
+\label{eq:delta_f}
+\end{equation}
+para $f_0 = \frac{1}{2\pi}w_s$, e assumindo $f_0 = 60 Hz$. Para evitar dependência, na estimação do $\Delta f$ , de informação sobre os valores de carga no sistema, é assumido $P_m - P_e = 1$. Usando isso na Equação \ref{eq:delta_f} é possível reduzir o espaço de busca na dimensão da frequência para os valores contidos no intervalo $|f-\Delta f, f+\Delta f|$, guiando o processo de estimação para uma solução mais plausível.
+
+Valores comuns para a constante de inércia $H$ para geradores em SEP estão na faixa de 3 a 12 segundos \cite{Beaty2001}. Não obstante, diferentes valores de $H$ podem ser considerados em situações transitórias, dobrando o valor normal. Assim, a faixa de valores vai de 3 a 12s nos momentos estáveis para 6 a 24s nos momentos de transição \cite{Freitas2004}.
+
+
+\section{Algoritmos Evolutivos Multiobjetivos Implementados}
+\label{sec:mod_multiobjetivo} 
+
+O sinal trabalhado é trifásico, possuindo três componentes defasadas um terço de ciclo uma em relação à outra. Versões iniciais do algoritmo consideravam apenas uma fase, aplicando uma transformada sobre o sinal de cada fase gerando um sinal monofásico para cada, ignorando o sinal vindo das demais. O tempo necessário para efetuar a transformada é uma desvantagem, além da perda de informação associada as outras fases. Isto se torna um problema quando ocorre uma queda de fase, com a tensão indo a zero torna-se impossível estimar a frequência baseado apenas no sinal em que ocorreu a falta.
+
+Como em um sistema a variação de tensão pode comprometer o formato da onda, mas não sua frequência, essa se mantém constante para todas as fases do sistema. Assim, executando o algoritmo e combinando o resultado das três ondas senoidais é possível fazer uma estimação de frequência mais robusta menos sujeita a variações e erros do AG.  Baseado nos modelos multiobjetivos, apresentados na Seção~\ref{sec:AGMO}, foram abordadas duas propostas: uma baseada na composição de uma função objetivo mais ampla e a outra baseada no AEMT. Essas propostas, ainda não totalmente implementadas em FPGA, com o gerenciamento de tabelas do AEMT em desenvolvimento, tem os resultados apresentados na Sessão~\ref{sec:metodo_aemt}, que foram obtidos pelo algoritmo desenvolvido em linguagem C.
+
+\subsection{Relé usando Método de Agregação de Funções}
+\label{sec:func_objetivo_composta}
+
+Para esta versão, cujo método foi apresentado na Seção~\ref{sec:mo_solucoes}, a representação do indivíduo é modificada, passando a ter três valores de amplitude e fase. O cálculo da frequência é feito da mesma forma, porém passa a ser usado nas três fases distintas.
+
+Num primeiro momento, eram armazenadas as três aptidões de forma separada e usados diferentes indivíduos para gerar os pares de amplitude e fase, porém o acréscimo de complexidade não resultou em melhora significativa do algoritmo, uma vez que isso favorecia as avaliações de forma separada em detrimento do sinal trifásico como um todo.
+
+Dessa forma, a função objetivo passou a ser composta pela soma das diferenças nas três fases do sistema 
+\begin{equation}
+\begin{split}
+Aptidao = &\sum_{t = 0}^{N-1}{|Sinal_A(t) - Vm_A. sen(2\pi f \frac{t}{F} + \phi_A)|} \\
+				+ &\sum_{t = 0}^{N-1}{|Sinal_B(t) - Vm_B. sen(2\pi f \frac{t}{F} + \phi_B)|} \\
+				+ &\sum_{t = 0}^{N-1}{|Sinal_C(t) - Vm_C. sen(2\pi f \frac{t}{F} + \phi_C)|},
+\label{eq:funcao_objetivo_composta}
+\end{split}
+\end{equation}
+assim, mesmo que ocorra queda na tensão, essa passa a ser desconsiderada na soma das diferenças, sem a necessidade de multiplicar pela amplitude. Os resultados desse método se encontram na Seção~\ref{sec:ag_foc}.
+
+\subsection{Relé usando o AEMT}
+\label{sec:multiobjetivo_tabelas}
+
+Com base na Seção~\ref{sec:aemt}, no Relé com AEMT, cada fase do sinal foi considerada um objetivo distinto, com uma tabela para armazenar os melhores resultados. A soma das três fase também foi considerada, totalizando quatro tabelas. Um indivíduo é gerado com base em valores já salvos nas tabelas, e avaliado para os quatro objetivos distintos. 
+
+A função usada no cálculo da aptidão dos diferentes objetivos é a mesma apresentada na Equação~\ref{eq:funcao_objetivo}, com uma única variação de que agora as três fases do sinal são consideradas simultaneamente:
+\begin{eqnarray}
+Aptidao_A = \sum_{t = 0}^{N-1}{|Sinal_A(t) - V_mA. sen(2\pi f \frac{t}{F} + \phi_A)|} \\
+Aptidao_B = \sum_{t = 0}^{N-1}{|Sinal_B(t) - V_mB. sen(2\pi f \frac{t}{F} + \phi_B)|} \\
+Aptidao_C = \sum_{t = 0}^{N-1}{|Sinal_C(t) - V_mC. sen(2\pi f \frac{t}{F} + \phi_C)|} \\
+Aptidao_{Soma} = \frac{1}{3} \times (Aptidao_A + Aptidao_B + Aptidao_C) .
+\label{eq:func_objetivo_aemt}
+\end{eqnarray}
+
+A função objetivo original é executada três vezes gerando quatro resultados, considerando a soma dos três 
+já calculados. Assim um indivíduo gerado é avaliado para as diferentes tabelas. Caso o novo apresente uma aptidão melhor que um dos indivíduos já tabelados, o anterior é substituído. Ao fim da iteração, o Relé escolhe o indivíduo com melhor aptidão entre todas as tabelas.
+
+\section{Considerações}
+\label{sec:consideracoes_desenvolvimento}
+
+Este capítulo apresentou a base matemática do cálculo de estimação de frequência, a criação da estrutura de dados necessária otimizada para FPGA. Foi apresentado o algoritmo base e como este é usado para estimar a frequência do sinal, além dos procedimentos envolvendo a mudança para a próxima janela dados. Descreveu-se também a utilização do FPGA em unidades lógicas e quantidade de processamento de fato. Além disso, propõe-se das variações promissoras de AEs como relé com versões baseadas na regularização do cálculo de frequência e utilização de métodos multiobjetivos.

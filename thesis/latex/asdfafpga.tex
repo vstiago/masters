@@ -1,0 +1,127 @@
+\chapter{Hardware Reconfigurável}
+\label{cap:fpga}
+
+\section{FPGA}
+Nos últimos anos, um novo paradigma para desenvolvimento de \textit{hardware} têm sido muito abordado, esse paradigma é denominado computação reconfigurável. Os sistemas reconfiguráveis possuem alto grau de paralelismo, podendo ser utilizado para diversas aplicações com capacidade de atingir alto desempenho e baixo consumo de potência. Um dos dispositivos que têm sido utilizado como tecnologia de lógica reconfigurável são os FPGAs (do inglês, \textit{Field Programmable Gate Arrays}), pois têm demonstrado que nos quesitos velocidade e capacidade de armazenamento são adequados para solucionar implementações que envolvem sistemas computacionalmente complexos de larga-escala de tempo real \cite{Bobda2007}.
+
+Os FPGAs foram introduzidos em meados da década de 1980 pela empresa americana Xilinx Inc \cite{Xilinx2009}. Esse dispositivo possibilitou que o usuário realizasse a reconfiguração parcial ou dinâmica de seus processos, além de disponibilizar vários recursos, produzindo um ganho de flexibilidade e de desempenho comparado a flexibilidade de Von Neumann \cite{Aspray1989} e desempenho do ASIC (do inglês, \textit{Application-specific Integrated Circuit}) \cite{Smith1997}. A possibilidade de reconfiguração tem o objetivo de alcançar o maior desempenho em \textit{hardware} com um alto nível de flexibilidade de \textit{software}. Além disso, possui um alto grau de paralelismo e de processamento \cite{Comptom2000}. Os FPGAs têm se mostrado adequados principalmente na obtenção de soluções para problemas mais complexos (inúmeras portas lógicas) tanto de caráter específico como de propósito geral. A configuração de seus blocos e de suas funções permite ao usuário grande flexibilidade no desenvolvimento de soluções complexas de alto desempenho e com custo de projeto relativamente baixo.
+
+O FPGA é um dispositivo lógico programável que é constituído basicamente por três componentes:
+\begin{itemize}
+	\item Blocos lógicos que podem ser configurados independentemente;
+	\item Blocos de entrada e saída para conexão dos pinos do dispositivo;
+	\item Chaves de interconexão para a conexão entre os blocos.
+\end{itemize}
+A arquitetura de um FPGA é ilustrada na Figura \ref{fig:estruturaFPGA} e a Figura \ref{fig:FPGA} ilustra um gráfico comparativo entre as diferentes arquiteturas de \textit{hardware}, analisando Flexibilidade e Desempenho \cite{Bobda2007}.
+
+\begin{figure}[h]
+	\centering
+		\includegraphics\cite{width=.70\textwidth}{figuras/estruturaFPGA.PNG}
+	\caption{Arquitetura de um FPGA.}
+	\label{fig:estruturaFPGA}
+\end{figure}
+  
+
+
+\begin{figure}[h]
+	\centering
+		\includegraphics\cite{width=.70\textwidth}{figuras/FPGA.PNG}
+	\caption{Comparativo de Flexibilidade X Desempenho entre as arquiteturas de \textit{hardware}.}
+	\label{fig:FPGA}
+\end{figure}
+
+Observa-se no gráfico da Figura \ref{fig:FPGA} que a arquitetura de Von Neumann baseadas em processadores programados por \textit{software}, denominadas de propósito geral (são capazes de realizar diversas tarefas), apresentam grande flexibilidade. Porém, o desempenho é inferior as outras arquiteturas pois suas tarefas não podem ser executadas em paralelo; enquanto nas arquiteturas com processadores específicos (ASIC), a flexibilidade é reduzida. Isso ocorre por tais dispositivos serem desenvolvidos especialmente para atender tarefas específicas e serem programados de fábrica, não havendo a possibilidade de reprogramá-los. Com isso, possui um alto desempenho. Para superar as desvantagens dessas duas arquiteturas, a computação reconfigurável apresenta resultados intermediários, conseguindo atingir um desempenho mais alto que arquiteturas de Von Neumann e uma flexibilidade maior que ASIC.
+
+\clearpage
+
+
+\section{Gerador de Números Aleatórios}
+
+
+\subsection{Entrada Aleatória}
+
+Sinal obtido em tempo real pode ser usado como semente ou como o próprio valor aleatório. Deve se considerar a distribuição de valores se é possível gerar uma função de distribuição de probabilidade próxima à distribuição uniforme. Também é necessário verificar a taxa de atualização desse valor se torna possível atualização dos valores de acordo com a taxa desejada. 
+
+São comumemente usados como entrada o som, luminosidade ambiente, ou a própria tensão variável na corrente alternada. O que acaba gerando a necessidade de adicionar hardware especial para captar essas entradas, o que torna o método mais interessante quando se deseja uma entrada realmente aleatória para fins estatisticos.
+
+\subsection{Tabela pré-calculada}
+
+Armaz
+
+\subsection{LFSR - \it{Linear feedback shift register}}
+
+LFSR consiste em um gerador de números pseudo-aleatórios muito utilizados em sistemas digitais. Em geral, o LFSR é composto por duas partes: um registrador de deslocamento e uma função de realimentação. O bit de entrada do registrador de deslocamento é uma função linear com os seus estados prévios.
+
+\section{Funções trigonométricas}
+
+\subsection{Polin\^omio de Taylor}
+
+lorem ipsum
+
+\subsection{Valores Tabelados}
+
+lorem ipsum
+
+\subsection{Cordic}
+
+lorem ipsum
+
+\section{Paralelização em FPGA}
+
+	A computação concorrente tem sido muito explorada em computação de alto desempenho para algoritmos de busca em grandes espaços de pesquisa em tempo real. Além disso, paradigmas convencionais, como o seqüencial, podem não ser adequados para problemas em larga-escala. Para essas tarefas, os algoritmos paralelizados têm sido essenciais e eficientes, não apenas pela redução de tempo em execução, mas pelas grandes dimensões de população presente no problema, conforme mostra a Figura \ref{fig:paralelizaçãoemhardware}. A implementação desses algoritmos diretamente em FPGAs possibilita um alto desempenho para diversas aplicações de larga-escala e em tempo hábil. Isso ocorre pela flexibilidade que essa plataforma proporciona, podendo ser reconfigurável a um custo médio em relação a arquiteturas tradicionais, gerando soluções mais eficientes. 
+	
+	\begin{figure}[ht]
+	\centering
+		\includegraphics\cite{width=.70\textwidth}{figuras/paralelizaçãoemhardware.PNG}
+	\caption{Ilustração do efeito da paralelização.}
+	\label{fig:paralelizaçãoemhardware}
+\end{figure}
+
+
+
+	
+O ganho de desempenho com essa técnica está relacionado à possibilidade de várias operações poderem ser executadas simultaneamente. Por outro lado, antes de utilizar essa técnica, deve-se avaliar a estratégia de gerência dos recursos disponíveis a serem paralelizados, pois na paralelização há uma grande demanda de recursos computacionais, como memória. 
+Devido a esse consumo de recursos, a implementação de algoritmos paralelizados pode demandar alto custo financeiro e tempo de desenvolvimento. Apesar de serem eficientes e possuírem melhor desempenho. Para o desenvolvimento de algoritmos paralelos devem ser observados os seguintes casos \cite{Grama2003}:
+
+\begin{itemize}
+	\item Identificar porções do problema que podem ser executadas concorrentemente;
+	\item Mapear as partes concorrentes em múltiplos processos;
+	\item Gerenciar os dados que serão acessados pelos vários processadores;
+	\item Sincronizar os processos.   
+\end{itemize} 
+	
+	
+
+\section{Linguagem de Descrição de \textit{Hardware}}
+
+As técnicas tradicionais para descrever \textit{hardware}, por meio de especificação de interconexões dos elementos lógicos torna difícil o projeto do \textit{Hardware} se este envolve inúmeras portas lógicas. Nesse sentido, para auxiliar modelagem de projeto de circuitos lógicos digitais complexos (muitos elementos lógicos) têm se utilizado linguagens de descrição de hardware (HDLs, do inglês, \textit{Hardware Description Language}). Essas linguagens realizam a descrição dos sistemas no nível físico e comportamental proporcionando alto nível de abstração, possibilitando ao projetista a facilidade de testar o funcionamento dos circuitos digitais por meio de simulações, para sintetizá-lo após a descrição. Existem várias linguagens de descrição de \textit{hardware}, entre as quais podem ser citadas: System C \cite{Muller2003}, Handel C \cite{Martin2001}, Verilog \cite{Palnitkar2003}, VHDL \cite{Brown2008} e \textit{Bluespec System Verilog} \cite{Dave2007}. As duas últimas serão as linguagens investigadas nesta pesquisa para paralelizar em \textit{hardware} a RNP.
+
+
+\subsection{VHDL}
+
+A linguagem VHDL (do inglês, \textit{Very High Speed Integrated Circuit Hardware Description Language}) foi desenvolvida pelo departamento de defesa dos Estados Unidos na década de 1980. Posteriormente, em 1986 foi aprovada como padrão IEEE (\textit{Institute of Electrical and Electronic Engineering}) \cite{Perry2002}. Atualmente essa linguagem e a Verilog são as mais utilizadas. 
+
+A linguagem VHDL permite aos projetistas descrever o comportamento do \textit{hardware} e definir as portas de entrada e saída dos componentes de maneira similar as linguagens de alto nível. Um projeto em VHDL é baseado em entidades que pode representar desde uma simples porta lógica até circuitos lógicos mais complexos, essas entidades são compostas por três elementos: declaração de bibliotecas padrão, declaração das entidades as quais definem os pinos de entrada e saída e a arquitetura representa o processador utilizado, definição funcional.
+
+ VHDL foi desenvolvida com o objetivo de simular, modelar e documentar projetos de circuitos integrados de alta velocidade. Posteriormente, recebeu a possibilidade de síntese para automatizar projetos de circuitos lógicos digitais, por meio de uma ferramenta de síntese. Contudo, para o desenvolvimento de projetos com grande número de elementos lógicos, a linguagem apresenta significativa demora para realização do projeto, uma vez que, os projetistas devem tratar de alguns detalhes que são removidos das linguagens de alto nível. 
+
+
+\subsection{\textit{Bluespec System Verilog}}
+
+\textit{Bluespec System Verilog} é uma linguagem de descrição de \textit{hardware} de alto nível desenvolvidas para ASICs e FPGAs \cite{Dave2007}, proposta por Arvind em 2003. \textit{Bluespec} é uma linguagem com alto nível de abstração formada por módulos que representam os circuitos lógicos. Esses módulos são compostos por três elementos \cite{Lin2007} \cite{Dave2004}:
+ 
+\begin{itemize}
+	\item Ações at\^omicas protegidas ou regras, sendo cada regra um método Booleano que especifica um conjunto de critérios, ou seja, a condição para uma regra ser válida e ser executada;
+	\item  Uma ação que representa a mudança de um estado do módulo. Os elementos de estados podem ser registradores, \textit{flip-flops}, memória que são descritos no módulo;
+	\item  Uma interface que possibilita a interação com o módulo descrito. 
+\end{itemize}
+ 
+ \textit{Bluespec} é uma linguagem totalmente sintetizável e de fácil verificação, pois em cada ciclo, os estados e sua mudaças podem ser vistas como regras, podendo ser verificada cada regra isoladamente. Outra vantagem dessa linguagem é a redução tempo em projetos. Consequentemente, isso resulta em melhoras significativas no (\textit{time-to-market}), \textit{test} e \textit{debug}. Além de modularidade, flexibilidade, uma descrição por \textit{Bluespec} em geral, possui menor número de linhas de códigos. No entanto, em relação a área ocupada e viabilidade possuem resultados inferiores quando comparado aos obtidos com VHDL \cite{Gruian2008}.
+ 
+\section{Comparação Bluespec X VHDL}
+
+Para comparar as linguagens Bluespec e VHDL, considere um trecho de um algoritmo para gerar número aleatórios pseudorandomicamente uniforme denominado Mersenne Twister \cite{MATSUMOTO1998}. O trecho do código apresentando é apenas uma função combinacional em termos de \textit{hardware}, que realiza uma multiplicação vetor por matriz no grupo de Galois de dimensão 32. Essa função é chamada \textit{tempering}. A cada número aleatório gerado a função é computada uma vez. No código VHDL o circuito é descrito como uma entidade com entradas e saídas. No entanto, em Bluespec a descrição é feita como uma função, pois é uma abstração de mais alto nível, facilitando a implementação.
+% A Figura \ref{fig:exemplo} apresenta um trecho do código da implementação da função \cite{Mazzotti2010}.
+
+  
+\clearpage

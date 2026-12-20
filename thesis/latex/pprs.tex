@@ -1,0 +1,136 @@
+\chapter{Problemas de Projetos de Redes}
+\label{cap:PPRs}
+
+Em projetos de redes \cite{Johnson1978} existem muitos problemas que podem ser modelados como grafos. Esses problemas envolvem a otimização de múltiplos critérios para avaliação das soluções buscando a melhor rede. As soluï¿½ï¿½es para Problemas de Projeto de Redes (PPRs) do mundo real, em geral, possuem os seguintes aspectos: larga-escala, mï¿½ltiplos critï¿½rios e a necessidade da informaï¿½ï¿½o em tempo-real. Considerar esses aspectos tornam o problema computacionalmente gcomplexo. Como exemplo de PPRs do mundo real podem ser citados problema de redes de telecomunicaï¿½ï¿½es, roteamento de veï¿½culos, sistemas de distribuiï¿½ï¿½o de energia, entre outros. 
+
+Os PPRs sï¿½o representados por um grafo $G = (V, E)$, onde $V$ ï¿½ um conjunto de vï¿½rtices ou nï¿½s (pontos da rede) e $E$ ï¿½ um conjunto de arestas (ligaï¿½ï¿½o da rede). Em uma rede as arestas dos grafos podem ser, por exemplo associadas a um conjunto de pesos $W$, ou seja, nï¿½meros associados a cada aresta. Como exemplo, em um PPR, os vï¿½rtices podem representar cidades que deve-se fornecer o sistema de energia elï¿½trica ou fornecimento de serviï¿½o telefï¿½nico, as arestas representam as possï¿½veis conexï¿½es e o peso das arestas o custo para construir aquela conexï¿½o. A soma dos pesos das arestas determina o caminho e o custo da rede. Ou seja, o caminho mais curto ï¿½ aquele que possui a soma dos pesos das arestas mï¿½nimos. Alguns dos PPRs podem ser associados a mais de um peso por aresta, alï¿½m de variar de acordo com a topologia da rede \cite{Lima2009}. 
+
+
+A resoluï¿½ï¿½o de um PPR corresponde, em geral, encontrar um subgrafo $G'$ de um grafo $G$, que satisfaz otimamente o(s) critï¿½rio(s) e sejam adequadas atendendo as restriï¿½ï¿½es do problema. Em geral, as soluï¿½ï¿½es para PPRs sï¿½o encontradas em tempo polinomial, caracterizando um problema NP-completo. Alguns dos critï¿½rios importantes para a soluï¿½ï¿½o de um PPR podem ser: minimizar o comprimento do percurso entre todos os vï¿½rtices em uma rede. As restriï¿½ï¿½es de um PPR podem ser: um limitante para o grau dos vï¿½rtices ou para somatï¿½ria dos pesos das arestas. Nesses casos, a minimizaï¿½ï¿½o do comprimento do percurso entre os vï¿½rtices pode nï¿½o ser adequado para caracterizar o que ï¿½ uma rede ideal. Alï¿½m dessas caracterï¿½cticas outros fatores devem ser considerados, principalmente em projeto de redes de telecomunicaï¿½ï¿½es, elï¿½tricas e de computadores, as quais sï¿½o: o custo da rede, o desempenho da rede e a confianï¿½a da rede \cite{Lima2009}.
+
+O custo da rede ï¿½ o custo para a construï¿½ï¿½o da rede e a  
+
+O desempenho da rede
+
+A confianï¿½a da rede
+
+
+
+ 
+
+Um tï¿½pico PPR ï¿½ descrito em \cite{Johnson1978}: dado um grafo $G = (V, E)$, uma funï¿½ï¿½o de pesos $L: E \rightarrow \mathbb{N}$, um orï¿½amento $B$ e um limitante $C$ para o valor critï¿½rio ($B,C \in N$), o PPR bï¿½sico consiste em encontrar o subgrafo $H = (V,E_H)$ de $G$ com pesos tais que $\sum_{(i,j)\in E_H} L(i,j) \leq B$ e o valor de critï¿½rio $f(H)\leq C$, onde $f(H)$ ï¿½ a soma dos comprimentos de caminhos mï¿½nimos entre todos os vï¿½rtices em~$H$.
+
+
+Os PPRs podem estar relacionados em diversos problemas do mundo real como: ï¿½rvore geradora mï¿½nima com restriï¿½ï¿½o de grau \cite{Raidl2003}, ï¿½rvores geradoras de comunicaï¿½ï¿½o ï¿½tima \cite{Soak2006} \cite{Rothlauf2003}, projeto de redes de telecomunicaï¿½ï¿½es \cite{Kershenbaum1993}, roteamento de veï¿½culos \cite{Libralao2005a}, reconfiguraï¿½ï¿½o de sistema de distribuiï¿½ï¿½o de energia elï¿½trica \cite{Delbem2005}. As Seï¿½ï¿½es seguintes descrevem alguns desses problemas formalmente.
+
+
+
+\section{ï¿½rvore Geradora Mï¿½nima}
+
+Considerando uma ï¿½rvore nï¿½o direcionada \textit{G}, a ï¿½rvore geradora \textit{T} ï¿½ a composiï¿½ï¿½o do conjunto mï¿½nimo de arestas que permitem de forma acï¿½clica conectar todos os nï¿½s de \textit{G}. A ï¿½rvore geradora mï¿½nima (MST, do inglï¿½s \textit{Minimum Spanning Tree}) \textit{M} ï¿½ a ï¿½rvore geradora de \textit{G} que possui o menor peso total \cite{Graham1985}. As ï¿½rvores geradoras mï¿½nimas possuem as seguintes caracterï¿½sticas \cite{Eisner1997}:
+
+\begin{itemize}
+	\item Propriedade do corte: sendo $e$ uma aresta de \textit{M}, $e$ serï¿½ a menor aresta de alguma poda de~\textit{G};
+	\item Propriedade do ciclo: sendo $e$ uma aresta nï¿½o pertencente ï¿½ \textit{M}, $e$ serï¿½ a maior aresta de alguma poda de \textit{G}. 
+\end{itemize}
+
+Os mï¿½todos clï¿½ssicos para determinaï¿½ï¿½o de MSTs sï¿½o os algoritmos de Kruskal \cite{Kruskal1956} e de Prim \cite{Prim1957}. O mï¿½todo de Kruskal ï¿½ um algoritmo guloso simples, em que as arestas sï¿½o selecionadas e adicionadas com base em uma ordenaï¿½ï¿½o crescente previamente realizada dos pesos das arestas, a aresta ï¿½ adicionada apenas se nï¿½o criar ciclos e somente uma aresta ï¿½ adicionada ï¿½ ï¿½rvore por vez. O algoritmo \ref{alg:agm} descreve os passos para a obtenï¿½ï¿½o de uma ï¿½rvore geradora pelo mï¿½todo de Kruskal (adaptado de \cite{Cormen2001}) e a Figura \ref{fig:ppr12} ilustra um exemplo de ï¿½rvore geradora a partir do mï¿½todo de Kruskal. 
+
+
+\begin{algorithm}[htp]
+\caption{Obtenï¿½ï¿½o da ï¿½rvore geradora mï¿½nima com o mï¿½todo de Kruskal} \label{alg:agm}
+
+//Seja $G$ a ï¿½rvore na qual se deseja obter a ï¿½rvore geradora (entrada);
+
+//Seja $w$ o vetor com os pesos da ï¿½rvore (entrada);
+
+//Seja $M$ a ï¿½rvore geradora mï¿½nima obtida (saï¿½da);
+
+(1) Inicialize $M$;
+
+(2) Para cada vï¿½rtice $v$ de $G$ criar um conjunto para $v$;
+
+(3) Listar as arestas de $G$ em ordem crescente de $w$;
+
+(4) Para cada aresta ($u,v$) de $G$ ordenadas, caso $u$ e $v$ nï¿½o estejam no mesmo conjunto, incluir a aresta ($u,v$) em $M$;
+
+(5) Unir o conjunto de $u$ com $v$;
+
+(6) Ao final do processo $M$ conterï¿½ a ï¿½rvore geradora mï¿½nima;
+\end{algorithm}
+
+\begin{figure}[h]
+	\centering
+	\subfigure[\textit{G}]{\includegraphics[width=.45\textwidth]{figuras/agm1.pdf}}
+	\subfigure[\textit{M}]{\includegraphics[width=.45\textwidth]{figuras/agm2.pdf}}
+	\caption{(a)ï¿½rvore com 5 nï¿½s; (b) MST custo total 18 obtida por meio do algoritmo de Kruskal.}
+	\label{fig:ppr12}
+\end{figure}
+
+
+
+Existem diversos problemas de roteamento que sï¿½o utilizados MSTs para a determinaï¿½ï¿½o dos melhores caminhos. A citar, temos a aplicaï¿½ï¿½o do MST no projeto e desenvolvimento de circuitos eletrï¿½nicos e de redes de telecomunicaï¿½ï¿½es. Outra aplicaï¿½ï¿½o comumente utilizada ï¿½ na determinaï¿½ï¿½o de rotas de cabos elï¿½tricos, telefï¿½nicos ou de rede para conectar casas ou cidades \cite{Eisner1997}.
+
+Um conceito expandido sobre as ï¿½rvores geradoras sï¿½o as florestas geradoras. Nesse caso assume-se que o grafo $G$ nï¿½o ï¿½ conexo, assim, gera-se uma ï¿½rvore geradora para cada componente conexo. O conjunto das ï¿½rvores geradoras forma a floresta geradora de $G$. Se as ï¿½rvores geradoras mï¿½nimas de todos os componentes conexos de $G$ forem extraï¿½das serï¿½ obtida uma floresta geradora mï¿½nima. 
+
+A Seï¿½ï¿½o \ref{sec:AGMR} sï¿½o descritas as ï¿½rvores geradoras mï¿½nima com restriï¿½ï¿½o de grau, um conceito derivado da ï¿½rvore geradora mï¿½nima.
+
+
+
+\section{ï¿½rvore Geradora Mï¿½nima com Restriï¿½ï¿½o de Grau}
+\label{sec:AGMR}
+
+A ï¿½rvore geradora mï¿½nima com restriï¿½ï¿½o de grau (dc-MST, do inglï¿½s \textit{Minimum Spanning Tree with degree constraint}) ï¿½ definida como uma ï¿½rvore geradora mï¿½nima $M$ obtido de um grafo $G$, sendo que o grau mï¿½ximo do vï¿½rtice de $M$ ï¿½ limitado por uma constante $k$ \cite{Knowles1999}. Em \cite{Garey1979} foi demostrado que o dc-MST ï¿½ um problema complexo de tipo NP-difï¿½cil que se assemelha muito com o problema do Caixeiro Viajante. Diversas heurï¿½sticas tï¿½m sido pesquisadas para obter uma soluï¿½ï¿½o do dc-MST em um tempo computacional admissï¿½vel \cite{Krishnamoorthy2001}. 
+
+Um dos mï¿½todos criados em \cite{Narula1980} para resolver este problema, provï¿½m da modificaï¿½ï¿½o do algoritmo de Prim \cite{Prim1957}. Em \cite{Krishnamoorthy2001} foi utilizado o mï¿½todo de \textit{Simulated Annealing} combinado com o nï¿½mero de Prufer. Alï¿½m disso, AGs foram investigados para resolver juntamente com o nï¿½mero de Prufer o problema de dc-MST apresentado em \cite{Zhou1997}.
+
+
+\section {Problema da ï¿½rvore geradora de comunicaï¿½ï¿½o ï¿½tima}
+
+O problema de ï¿½rvore geradora de comunicaï¿½ï¿½o ï¿½tima (OCSTP, do inglï¿½s \textit{Optimal Communication Spanning Tree Problem}) ï¿½ utilizado para a determinaï¿½ï¿½o de uma ï¿½rvore geradora mï¿½nima que conecte todos os nï¿½s e satisfaï¿½a as restriï¿½ï¿½es de comunicaï¿½ï¿½o da ï¿½rvore com um custo total mï¿½nimo. Este problema, proposto por Hu \cite{Hu1974}, busca uma soluï¿½ï¿½o para encontrar a melhor disposiï¿½ï¿½o possï¿½vel das linhas telefï¿½nicas em uma cidade.  Para o OCSTP sï¿½o conhecidos previamente o nï¿½mero e as posiï¿½ï¿½es do nï¿½ da rede para o cï¿½lculo do custo da rede que ï¿½ obtido por meio do custo de cada ligaï¿½ï¿½o \cite{Rothlauf2003}. 
+
+Formalmente, para o cï¿½lculo do custo de comunicaï¿½ï¿½o de uma ï¿½rvore geradora considera-se o conjunto de $n$ nï¿½s (cidades) $N_i$ ($i=1,\ldots,n$) e a distï¿½ncia entre $N_i$ e $N_j$ representada por $d_{ij}$. Tem-se tambï¿½m um conjunto de requisitos $r_{ij}$ que indica, por exemplo, a quantidade de chamadas telefï¿½nicas entre $N_i$ e $N_j$. A distï¿½ncia de um caminho ï¿½ dada pela somatï¿½ria das distï¿½ncias de cada uma das ligaï¿½ï¿½es. Dessa forma, o custo da comunicaï¿½ï¿½o de $N_i$ ï¿½ $N_j$ ï¿½ o produto de $r_{ij}$ com a distï¿½ncia do caminho $d_{ij}$. Por meio da soma do custo de todos os pares de nï¿½s de $N_i$ obtï¿½m-se o custo de comunicaï¿½ï¿½o da ï¿½rvore geradora, dada por $D$.
+
+Como exemplo, considere o cï¿½lculo do custo de comunicaï¿½ï¿½o da ï¿½rvore geradora da Figura \ref{fig:ppr123}, dadas as distï¿½ncias dos nï¿½s e os requisitos, adaptado de \cite{Palmer1994}).
+
+\begin{figure}[h]
+	\centering
+	\subfigure[Distï¿½ncia]{\includegraphics[width=.30\textwidth]{figuras/ppr2fig1.png}}
+	\subfigure[Requisito]{\includegraphics[width=.30\textwidth]{figuras/ppr2fig2.png}}
+	\subfigure[ï¿½rvore Geradora]{\includegraphics[width=.30\textwidth]{figuras/ppr2fig3.png}}
+	\caption{Dados para um exemplo de cï¿½lculo de um OCSTP com 4 nï¿½s.}
+	\label{fig:ppr123}
+\end{figure}
+
+
+
+O custo de comunicaï¿½ï¿½o da ï¿½rvore geradora da Figura \ref{fig:ppr123} pode ser calculado da seguinte forma:
+
+\[D = d_{12}*r_{12} + d_{13}*r_{13} + d_{14}*r_{14}\]
+\[D = 1*3 + 3*5 + 2*1\]
+\[D = 20.\]
+
+O custo dessa ï¿½rvore geradora ï¿½ 20. Entretanto, para se determinar o custo mï¿½nimo de comunicaï¿½ï¿½o de uma ï¿½rvore seria necessï¿½rio calcular os custos de comunicaï¿½ï¿½o para todas as ï¿½rvores geradoras. Conseqï¿½entemente, o custo torna-se alto para redes com muitos nï¿½s.
+
+
+
+
+\section{Sistemas de distribuiï¿½ï¿½o de energia elï¿½trica}
+
+Os sistemas de distribuiï¿½ï¿½o de energia elï¿½trica (SDEs) \cite{Delbem2009}, \cite{Lima2009} comumente lidam com problemas relacionados com a configuraï¿½ï¿½o da rede de fornecimento de energia elï¿½trica.  Os SDEs consistem de subestaï¿½ï¿½es de energia que possuem alimentadores que retransmitem eletricidade para circuitos elï¿½tricos. Dependendo da disposiï¿½ï¿½o das subestaï¿½ï¿½es, bem como a quantidade de alimentadores utilizados pode resultar em um SDE ineficiente, implicando em gastos adicionais e perda de potï¿½ncia elï¿½trica. Para modelar este problema pode ser utilizado um grafo $G(V,E)$ para representar os circuitos e as subestaï¿½ï¿½es e uma floresta para o SDE.
+
+Apï¿½s a modelagem, pode-se estabelecer restriï¿½ï¿½es fï¿½sicas aos componentes do SDE, indicando as condiï¿½ï¿½es normais para a operaï¿½ï¿½o das subestaï¿½ï¿½es, alimentadores e circuitos elï¿½tricos. Isto ï¿½ necessï¿½rio para o caso em que se realize alguma reconfiguraï¿½ï¿½o na rede de distribuiï¿½ï¿½o, a configuraï¿½ï¿½o final nï¿½o danifique o SDE.
+Nesse problema, dois objetivos principais podem ser considerados:
+
+\begin{itemize}
+	\item Minimizar o total de perdas de potï¿½ncia das subestaï¿½ï¿½es de energia;
+	\item Minimizar o nï¿½mero de chaveamentos para a alteraï¿½ï¿½o da configuraï¿½ï¿½o da SDE. 
+\end{itemize}
+
+
+\section{Problema do roteamento de veï¿½culos}
+
+O Problema do Roteamento de Veï¿½culos \cite{Libralao2005a}, ï¿½ um problema frequentemente encontrado na ï¿½rea da logï¿½stica e como soluï¿½ï¿½o busca minimizar os custos com transportes de mercadorias e custos de empresas. Nesse problema mï¿½ltiplos veï¿½culos devem atender pedidos em vï¿½rios destinos (nï¿½s da rede), considerando que os veï¿½culos podem partir de um ï¿½nico ponto ou espalhados pontos na malha viï¿½ria. Em geral, as soluï¿½ï¿½es para esses problemas devem satisfazer os seguintes critï¿½rios: minimizar o custo total da operaï¿½ï¿½o, minimizar o tempo total de transporte, minimizar a distï¿½ncia total percorrida, minimizar o tempo de espera, maximizar o benefï¿½cio, maximizar o serviï¿½o ao cliente, minimizar a utilizaï¿½ï¿½o de veï¿½culos, equilibrar a utilizaï¿½ï¿½o dos recursos, entre outros. Alï¿½m disso, as soluï¿½ï¿½es devem ser obtidas em tempo real, pois o plano de rotas deve ser atualizado a cada solicitaï¿½ï¿½o de um cliente.   
+
+
+

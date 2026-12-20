@@ -1,0 +1,605 @@
+\documentclass[conference]{IEEEtran}
+\ifCLASSINFOpdf
+\else
+\fi
+\usepackage{graphics}
+
+\usepackage{epstopdf}
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage{subfigure}
+\usepackage[latin1]{inputenc}
+
+\usepackage[ruled,linesnumbered]{algorithm2e}
+\usepackage{multirow}
+
+\fontfamily{times}
+
+
+\hyphenation{op-tical net-works semi-conduc-tor ge-ra-do-res di-gi-ta-li-za-do}
+
+
+\begin{document}
+\title{Multi-objective evolutionary algorithm to estimate parameters of real-time electrical signals}
+
+\author{\IEEEauthorblockN{Tiago V. da Silva}
+\IEEEauthorblockA{Institute of
+Mathematical \\ and Computing Sciences,\\ University of São Paulo,\\ São
+Carlos-SP, Brazil\\
+E-mail: tiagovs@icmc.usp.br}
+\and
+\IEEEauthorblockN{Denis V. Coury}
+\IEEEauthorblockA{São Carlos Engineering School,\\ University of São Paulo,\\ São
+Carlos-SP, Brazil\\
+E-mail: coury@sc.usp.br}
+\and
+\IEEEauthorblockN{Alexandre C. B Delbem}
+\IEEEauthorblockA{Institute of
+Mathematical \\ and Computing Sciences,\\ University of São Paulo,\\ São
+Carlos-SP, Brazil\\
+E-mail: acbd@icmc.usp.br}
+
+}
+\maketitle
+
+
+\begin{abstract}
+%\boldmath
+This paper proposes a Multi-objective Evolutionary Algorithm with Tables and Regularization (MEATR) for accurate estimation of amplitude, frequency and phase from multiple signals of an Electric Power System (EPS). 
+The estimation process is modeled as an optimization problem that minimizes various errors associated to data from multiple signals. 
+The MEATR is based on an Evolutionary Algorithm with Regularizatin (EAR), a mono-objective algorithm that has solved the problem in real-time when the algorithm is implemented on a FPGA hardware. 
+The main computational contributions of the proposal are the development of a multi-objective algorithm for real-time applications that: $i$) it can be parallelized in hardware (depending on the response-time demanded) and $ii$) it can deal with a significant number of objectives.  
+The quality of the MEATR's estimations are compared to the results of a commercial relay which uses Discrete Fourier transform.
+The performances of both methods are analyzed according to the IEEE C37.118 standard for evaluation of Phasor Measurement Units. 
+Results indicate the MEATR is more accurate considering transients than the commercial relay. 
+Finally, a study case of a permanent fault on a simulated EPS shows that the commercial relay can not estimate frequency for this case, 
+while the MEATR performs properly.
+\end{abstract}
+
+\IEEEpeerreviewmaketitle
+
+
+\section{Introduction}
+The processing of electrical signals is an important research field~\cite{rabiner1975theory,pecen1992electrical}. Inadequate operation of Electrical Power Systems (EPSs) can result in economic and social losses (if industrial, residential or commercial areas were in outage or their equipment were damaged). The adequate analysis of electrical signals is an usual strategy for early identifying problems in an EPS in order to avoid losses for electrical power utilities and consumers. 
+
+This signal analysis is generally performed by the regression of a model using signal data from a moving window. Usually the model is a pure sinusoidal function with parameters to be estimated. 
+The energy in an EPS is generated and transmitted through wires using three distinct energy flows, called phases.  
+The flows correspond to three sinusoidal signals with phase difference of 120 degrees from each other. 
+These signals are in general converted to a single-phase equivalent signal before performing estimations. 
+
+It can be found in the literature various methods that estimate the signal parameters from a single-phase~\cite{pecen1992electrical}. 
+They can be classified as follows: 
+methods based on phase error using the Discrete Fourier Transform (DFT)~\cite{phadke1983new,wang2004practical}, 
+methods using relatively complex estimations with Kalman filters~\cite{dash1999frequency,routray2002novel}, 
+methods using least square errors (LSE) \cite{sachdev1985least}, 
+optimization methods based on signal modeling~\cite{terzija1994voltage,ziarani2004method,karimi2004estimation} and 
+adaptive filters~\cite{barbosa2010digital}. 
+In addition, methods based on Artificial Intelligent techniques, as Neural Networks~\cite{dash1997adaptive} and Evolutionary Algorithms~\cite{el2000genetic,souza2008fpga}, have also been proposed.
+
+Signal processing is a ill-posed problem~\cite{couryfrequency_tiago}, where small changes on certain variable values can produce significantly different solutions. An estimation method can generate inconsistent results if the ill-posed aspect of the problem is not directly treated and this aspect has not been vastly investigated for estimators applied to electrical signals. In addition, the increased complexity of EPSs due to the installation of new equipment (Phasor Measurement Units -PMUs-\cite{burnett1994power_tiago}, remote control switches, electronic devices) and the natural increase of the systems generate a multiplicity of relatively-complex signals. 
+In fact, new investigations have been proposed in order to deal with these relatively complex EPSs, which have been called smart power grids~\cite{massoud2005toward_tiago}. 
+The diversity of equipment in these EPSs provides a large set of new information that can be processed for benefiting estimations.
+
+The Evolutionary Algorithm with Regularization (EAR), recently proposed by~\cite{couryfrequency_tiago}, shows that the quality of signal estimations can be improved by using additional information from the EPS. 
+As a consequence, it can directly deal with the ill-posed aspect of the electrical signal processing, as mentioned before. 
+This paper hypothesizes that the adequate use of simultaneous information from each phase of the EPS can significantly improve estimations of PMUs. 
+The proposed analysis of multiple signals is modeled as a multi-objective optimization regression. This problem was attacked by using a Multi-objective Evolutionary Algorithm that reorganizes the population according to the objectives. 
+Basically, this approach preserves most of the EAR, which is a simple mono-objective algorithm~\cite{zitzler1999multiobjective}.
+This characteristic is interesting for signal processing since the EAR has shown to be efficient and robust. 
+Moreover, the EAR was easily ported for FPGA technology~\cite{Brown2000}, enabling it to work in a real-time mode~\cite{souza2008fpga}.
+
+%In summary, the electrical signal processing is formulated as a multi-objective problem, where a signal model is simultaneously evaluated according to data from the three electrical phases~\cite{couryfrequency_tiago} of an EPS. 
+%The MOEA with subpopulation Tables~\cite{Delbem2005,Santos2010} and Regularization (MEATR) is proposed in order to deal with such problem. 
+%The MEATR uses the Regularization technique of the EAR and preserves the aspects of the EAR that are relevant for its implementation on FPGAs. 
+%The proposed MEATR also uses additional criteria (arranged in extra subpopulation tables) besides the are also investigated in order to search for aspects of information from each phase that can result in better estimations. 
+
+The Multi-objective Evolutionary Algorithm with Tables~\cite{Delbem2005,Santos2010} and Regularization (MEATR) is proposed in order to deal with such a problem. 
+Besides of finding precise estimations, this approach can work with five evaluation criteria in a efficient way. 
+It is important to highlight that optimization methods for problems with more than three multi-modal functions have been considered highly complex and they have been called \emph{many}-objective optimization algorithms~\cite{martins2011multi} by the specialized literature. 
+Experimental tests presented in this paper show that the MEATR can work with many objectives and find accurate estimations in real-time mode.
+
+The quality of the MEATR estimations were analyzed according to some aspects. 
+First, it is compared to a hypothesized approach, called EAR using an Oracle (EARO), 
+that always chooses the most adequate phase signal to use in each iteration, 
+procuding very accurate estimations. 
+Then, a special fault case (in which the commercial relay can not estimate correctly) highlights the MEATR performance for critical transient events. 
+In addition, the performances of both methods are analyzed according to the IEEE C37.118 standard used for validation of PMUs. 
+These tests reveal that the MEATR can track the signal faster (i.e, determining correct values of phase, frequency and magnitude) after a transient event. 
+
+This paper is organized as follows: 
+Section~\ref{sec:design_ea} introduces the basics of Evolutionary Algorithms (EAs) designed for implementation on logic circuits of FPGAs and the regularization technique used in the EAR. 
+Section~\ref{sec:multi_objective} describes the MEATR and the importance of EARO, showing that the MEATR can approximate the ideal performance of the EARO. 
+Section~\ref{sec:results} shows experimental results. 
+Finally, Section~\ref{sec:conclusion} synthesizes the main contributions and concludes the paper.
+
+\section{The Design of the EAR for FPGA}
+\label{sec:design_ea}
+The MEATR is based on the EAR proposed in~\cite{couryfrequency_tiago}. 
+One of the main aspects of the EAR is that it is possible to parallelize it on FPGA, making it adequate for real-time signal analysis. 
+Section~\ref{subsec-EAR-LC} presents the fundamental characteristics of the EAR that enables its parallelization in hardware. 
+Other relevant aspect of the EAR is the use of a regularization technique to deal with ill-posed problems. 
+Section~\ref{subsec:regularization} describes the regularization technique used by the EAR. 
+
+\subsection{Relevant aspects of EAR for Implementation in Logic Circuits}
+\label{subsec-EAR-LC}
+The fundamental aspects to design an efficient EAR implemented for FPGAs are described in~\cite{souza2008fpga} and they are summarized in the sequel. 
+First, the input data (an electrical signal digitalized through an analog-to-digital converter) must be properly treated. 
+Figure~\ref{fig:janela_deslizante} illustrates an input, the signals of the three phases sampled with 16 bits of precision, storing a new sample at each $1.3ms$ interval (16 samples cover a entire cycle of the signal with fundamental frequency of approximately $60Hz$). 
+As a consequence, the EAR has less than $1.3ms$ to analyse the signal and produce new estimations. 
+Afterwards, a new sample arrives and the input vector (that is graphically represented by a moving window) is updated. 
+
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{./figura/janela_deslizante.eps}%
+\caption{Digitalized signals of the three phases, moving window (input vector used by the EAR) and the last sample received, $n$.}%
+%\color{blue} {AQUI COLOQUE UMA FIGURA COM APENAS 15 AMOSTRAS POR CICLO}.
+\label{fig:janela_deslizante}%
+\end{figure}
+
+From this data, the EAR estimates the parameters (magnitude, frequency and phase) of a sine function used to model the electrical signal. Note that only the fundamental component of the signal is modeled, i.e. harmonics or error components were not considered. This is in order to the EAR evaluate faster each candidate solution. Such aspect is important to implement the EAR on FPGA~\cite{souza2008fpga}.   
+A set of values for those parameters is a candidate solution (individual) for the problem. 
+
+The chromosome of an individual consists of three indices, one for each lookup table assigned to each parameter. 
+The lookup tables map indices (from a chromosome) to quantized real values of the parameters. 
+The manipulation of indices (discrete values) instead of real values benefits the parallelization of the EAR on FPGAs since hardware implementation of floating points requires significant FPGA space. 
+The number of bits used to index each lookup table affects the quantization and, thus, the precision of number representations. The use of a relatively large number of bits per parameter (as for example the 32 or 64 bits usually employed in most of the personal computers) consumes significant FPGA space since several individuals are implemented in parallel on it. Table~\ref{tab:num_bits} presents the number of bits for each index encoded in the chromosome.
+\begin{table}%
+\caption{Bits for index encoded in the chromosome.}
+\center
+\begin{tabular}{crrc}
+\hline
+Parameter & Number of bits & Interval & Unit \\
+\hline
+\hline
+Magnitude  & $12$ & $[0.0, 2.0)$   & pu \\
+Frequency  & $24$ & $[0.0, 96.15)$ & Hz \\
+Phase	   & $16$ & $[0.0, 2\pi)$  & rad \\ 
+\hline
+\end{tabular}
+\label{tab:num_bits}
+\end{table}
+
+
+The first set (population) of candidate solutions (individuals) are randomly generated. 
+Then, individuals are evaluated using the error function described by Equation~\ref{eq:funcao_objetivo}. 
+
+\begin{equation}
+F(Ph) = \sum_{i_t = 0}^{n-1}{|S_{Ph}(i_t) - V_m. sin(2\pi\;i_t \frac{f}{F} + \phi)|},
+\label{eq:funcao_objetivo}
+\end{equation}
+where $S_{Ph}(i_t)$ is the voltage measured at each instant on Phase $Ph$, 
+$V_m$, $f$, and $\phi$ are magnitude, frequency and phase parameters of the sinusoidal model, respectively. 
+$F$ is the sampling frequency, 
+$n$ is the number of samples per moving window, 
+and $i_t$ indexes samples and the corresponding time instant $t=i_t\frac{f}{F}$.
+
+Note in Equation~\ref{eq:funcao_objetivo} that the absolute error is used instead of the usual square error since the former can be faster computed. 
+The fast evaluation is important for the EAR efficiency as described in~\cite{souza2008fpga} and~\cite{couryfrequency_tiago}. 
+The calculus of the sine function requires a relatively large number of FPGA logic elements. To prevent it, the sine function is calculated off-line and the results are saved in the corresponding lookup table, simplifying the implementation and limiting the computing time. Other techniques from the area of logical circuits are used to achieve better performance on FPGAs, which are presented in~\cite{souza2008fpga} and~\cite{coury2009a}.
+
+Tournament of two is used to select individuals for reproduction.
+The BLX-$\alpha$ crossover~\cite{herrera2003taxonomy_tiago} is adapted to work with discrete values~\cite{Souza2006}. 
+The mutation consists in incrementing or decrementing an index stored in a chromosome.
+All new generated individuals compose the next population as in a simple genetic algorithm~\cite{goldberg2002design}.
+Those EAR operators were investigated~\cite{couryfrequency_tiago} to obtain a relatively simple method that is easily parallelized on FPGA and is able to estimate the parameters of an electrical signal using some thousands of evaluations in order to provide faster estimations. 
+Population size, number of generations, crossover and mutation rates were defined empirically and are presented in Table~\ref{tab:parametros_ag}.
+\begin{table}%
+\caption{EAR parameters.}
+%TIAGO, CONFIRA POR FAVOR OS VALORES DA TABELA COM ???
+%OBSERVE QUE TROQUEI 50 POR 500 GERAÇÕES SENAO NAO BATE
+%COM O TOTAL DE INDIVIDUOS AVALIADOS (25000) USADO NA SECAO DE RESULTADOS.
+%OU SERA' QUE DEVERIA-SE USAR 2500 AVALIACOES NA SECAO DE RESULTADOS ???
+%O certo é 25000 avaliações mesmo, eu devo ter errado nessa tabela.
+\center
+\begin{tabular}{lr}
+\hline
+Parameter & Value \\
+\hline
+\hline
+Population size	                & $50$    \\
+Tournament size                 & 2       \\
+%Selection pressure 		& $100\%$ \\
+Crossover rate			& $100\%$ \\
+Mutation rate			& $20\%$  \\
+Number of generations		& $500$   \\
+\hline
+\end{tabular}
+\label{tab:parametros_ag}
+\end{table}
+
+\subsection{Regularization Technique for Electrical Signal Processing}
+\label{subsec:regularization}
+Regularization is a technique used in different research fields (inverse problems, statistics, machine learning) to govern an optimization process to consistent solutions with practical purposes. This technique is a formal way of penalizing relatively complex solutions that use unnecessary parameters~\cite{Monaco2009} or present highly oscillatory behaviour~\cite{Golub1999}.
+
+Basically, relevant information from the problem domain is included into the formulation of the optimization method in order to prevent spurious solutions. A regularization method is generally based on maintaining a variable in an acceptable range of values or imposing smoothness for a parameter variation~\cite{Engl1996}.
+
+The signal waveform during a transient event in an EPS may be significantly different from the corresponding waveform obtained from the signal model. 
+As a consequence, the optimal solution according to Equation~\ref{eq:funcao_objetivo} may be far from the actual frequency of the system~\cite{couryfrequency_tiago}. 
+In this case, the actual frequency is usually associated to a local optimum of the objective function. 
+The desired frequency can be determined through the regularization technique based on the generator inertia~\cite{couryfrequency_tiago}. The swing Equation~\ref{eq:swing} describes the frequency variation according to the inertia constant of the generator \cite{Stevenson1982}:
+\begin{equation}
+\frac{2H}{\omega} \frac{d^2\delta}{dt^2} = P_m - P_e,
+\label{eq:swing}
+\end{equation}
+where~$P_m$ and~$P_e$ are, respectively, the mechanical and electrical power, $\delta$ is the angular position of the rotor in radians and $\omega$ is its angular velocity in $rad/s$. By this way, the frequency variation, $\Delta f$, can be approximated by:
+\begin{equation}
+\Delta f = f_0 \frac{P_m - P_e}{2H} \Delta t,
+\label{eq:delta_f}
+\end{equation}
+for $f_0 = \frac{1}{2\pi}\omega$ and assuming $f_0 = 60 Hz$. 
+The dependence of~$\Delta f$ on values of the system load is avoided by assuming $P_m - P_e = 1$. From this approximation and Equation~\ref{eq:delta_f}, the search space for the frequency dimension is restricted to $|f-\Delta f, f+\Delta f|$ for the time interval $\Delta t$. This constraint avoids high frequency variations and spurious solutions in the estimation process.
+
+%Usual values of the inertia constant $H$ of generetors in EPS are in the range from 3 to 12 seconds~\cite{Beaty2001}. Different values of~$H$ can occur in transient events, doubling its original value. 
+%For example, the range 3s-12s in a stable system can be 6s-24s in system during a transient event~\cite{Freitas2004}.
+
+
+\section{Multi-objective Modeling of the Problem}
+\label{sec:multi_objective}
+Various real-world problems involve conflicting objectives. In these cases, a multi-objective modeling can be a more realistic representation. 
+%For example, in selling or buying a product, there are at least two relevant aspects to evaluate: the quality of the product and its cost. In general, higher the quality, higher the price. 
+The Multi-Objective Optimization (MOO) field shows that a solution for a MOP must be chosen from the Pareto-optimal set, which has the solutions non-dominated\footnote{A solution $X$ dominates a solution $Y$ if $X$ is better than $Y$ according to at least one of the objectives and $X$ is not worse than $Y$ for all other objectives.} by any other.
+They are also called efficient solutions since any other are inferior to them. 
+Once obtained the Pareto-optimal set by a MOO algorithm, a practitioner can use knowledge from the problem domain to make the final decision. 
+
+%Figure~\ref{fig:fronteira_pareto} illustrates the Pareto-optimal set in the objective space of a hypothetical bi-objective problem. 
+%Each solution (dark circle) from this set, as for example solution~$B$, dominates all the solutions in the subspace [$f_1(x)$, $\infty$)$\times$[$f_2(x)$, $\infty$) (the gray rectangle with $B$ at the left-inferior corner).     
+%A curve connecting a set of non-dominated solutions is called a front. 
+%\begin{figure}%
+%\center
+%\includegraphics[scale=0.25]{./figura/front_pareto.eps}%
+%\caption{Solutions in the objective space and the front associated to a set of non-dominated solutions.}%
+%\label{fig:fronteira_pareto}%
+%\end{figure}
+
+Concerning the estimation of multiple electrical signals, the error function (Equation~\ref{eq:funcao_objetivo}) associated to each signal (corresponding to each of the three phases of the EPS) is an objective in a multi-objective formulation of the problem. Section~\ref{subsec-oracle} shows that errors from each phase can conflict. Thus, a multi-objective analysis of the multiple errors can produce significantly better estimations than the use of the error from an unique phase or from a linear combination of the errors of the three phases. 
+
+Section~\ref{subsec-oracle} also proposes an EARO, that notifies the EAR of the best phase to use for estimating at each instant. The EARO generates a reference of accurate estimations that can be reached from the avaliable signals and shows that a clever analysis of these signals can improve estimations. 
+ 
+\subsection{Multiple Signal Analysis using an Oracle}
+\label{subsec-oracle}
+Each component of a three-phase signal from an EPS is the basic information for signal estimation. 
+Since they are different, they can provide distinct information for an estimator.
+Usual strategies to process data from more than one phase are: 
+$i$) the use of a mono-phase model of the signal obtained from a basis transformation, such as the Clarke Transform~\cite{duesterhoeft1951determination_tiago}; 
+$ii$) the employment of an aggregation function summing all the phase errors. 
+
+These strategies can lose information when combining distinct signals or their corresponding errors into an unique result (an equivalent signal or error).
+For example, different errors evaluated for multiple signals according to Equation~\ref{eq:funcao_objetivo} are indications that the contribution of each signal for the estimation process can be distinct. 
+%Figure~\ref{} shows that the estimations performed by~EAR for this event significantly depends on the use of the phase used.
+%In addition, Figure~\ref{} reveals that the estimations for this event can be improved by using an aggregation function of the errors computed using Equation~\ref{} 
+%($F_{agg} = \sum_{Ph \in \{A,B,C\}} F(Ph)$, where $Ph$ indicates the phase signal, $A,B\;or\;C$, used).
+
+This paper shows that estimations can be significantly improved when modelling, in a formal way, the conflicts in the information provided by the multiple signals.
+A theoretical argument for such statement is directly obtained from the theory of MOO (Section~\ref{sec:multi_objective}): 
+the error functions of the three phases compose an objective space with some conflicting, 
+thus, there are a Pareto-optimal set that should be found in order to make a decision from the most-efficient solutions.     
+
+This theoretical result can be experimentally verified, as illustrated by the following example. 
+Figure~\ref{fig:eps} presents an EPS, showing a synchrounous generator with transmition lines from 80 to 150 km and a fault event (\emph{AG Fault}) at BGER Busbar. 
+The EPS produces signals with parameters that are difficult to estimate. 
+Additional data of the simulated EPS is available in~\cite{couryfrequency_tiago}. 
+Figure~\ref{fig:trifase} shows three curves of frequency estimations performed by the EAR for each of the three EPS phases. 
+The red curve in Figure~\ref{fig:trifase} is considered as a reference. It corresponds to frequency variation of the generator, i.e. the correct values to be found at each instant by the estimators. 
+The estimations for each phase are clearly distinct after $t=2s$ (when a fault between phase A and ground takes place, as described in Section~\ref{subsec-extratables}), revealing that the information each phase provides are significantly different. 
+No frequency estimator has succeed in estimating properly for such a case~\cite{couryfrequency_tiago}. 
+In fact, a relay based on Discrete Fourier Transform (DFT) can not work, returning frequency zero for all estimations after $t=2s$. 
+\label{subsec-extratables}
+\begin{figure}[htb!]
+	\centering
+	\includegraphics[width=0.45\textwidth]{figura/eps.eps}
+\caption{EPS simulated in the \textit{Alternative Transient Program} - ATP~\cite{eeug1987}, adapted from~\cite{couryfrequency_tiago}.}
+\label{fig:eps}
+\end{figure}
+
+Next, the use of a linear combination (called aggregation function) of the error functions for the signal of each phase is evaluated. 
+Figure~\ref{fig:mo_agregacao} presents the EAR with the aggregation function (EAR+Agg). 
+The results are in average worse than the estimations obtained when considering only Phase B in Figure~\ref{fig:trifase}. 
+However, the EAR+Agg are significantly better than estimations from the other two phases. 
+
+The distinct contributions of information from each phase can be actually accessed. In order to show it, the estimator called EAR using an Oracle (EARO) is proposed here. 
+First, the EARO applies the EAR to each phase independently, obtaining three estimations for instant $t$. The EARO always chooses as its output the estimation that is nearer the correct frequency of the EPS at each instant. 
+Figure~\ref{fig:oraculo100} shows that the EARO estimations, for the same signal used in Figure~\ref{fig:trifase}, are very similar to the correct frequencies. Moreover, the estimations of the EARO are better than the estimations of the EAR using the signal from Phase B.  
+\begin{figure}[htb!]
+	\centering
+	\includegraphics[width=0.50\textwidth]{figura/trifase/dadosB.eps}
+\caption{Estimations obtained by the EAR for the signal from each phase.}
+\label{fig:trifase}
+\end{figure}
+
+\begin{figure}[htb!]
+	\centering
+	\includegraphics[width=0.50\textwidth]{figura/mo_agregacao/dadosB.eps}
+\caption{Performance of the EAR using the Aggregation function - EAR+Agg.}
+\label{fig:mo_agregacao}
+\end{figure}
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=0.50\textwidth]{figura/oraculo/dadosB100.eps}
+\caption{EARO estimations using an Oracle that always makes correct decisions, $r$=1.0.}
+\label{fig:oraculo100}
+\end{figure}
+
+In practice, the EAR has no Oracle, i.e. the phase that results in the best estimation at each instant is not known. Figures~\ref{fig:oraculo90},~\ref{fig:oraculo70} and~\ref{fig:oraculo50} show how the performance of the EARO decreases as the Oracle rate of correct decisions, $r$, decreases from $r=1.0$ (Figure~\ref{fig:oraculo100}) to $r=0.5$ (Figure~\ref{fig:oraculo50}), illustrating more realistic scenarios. 
+Results presented in Figures~\ref{fig:oraculo90}-\ref{fig:oraculo50} are in accordance to the theory of MOO, since they showed that the better the exploration of the objective space is 
+%(the proper use of the error functions applied to each signal phase separately), 
+the better the estimations are. Moreover, the EARO with $r=0.9$ produces better estimations than the estimations of the EAR using the unique signal from Phase B (Figure~\ref{fig:trifase}). Thus, the EARO with a non-perfect Oracle can also lead to high quality estimations. 
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=0.50\textwidth]{figura/oraculo/dadosB90.eps}
+\caption{EARO estimations using $r$=0.9.}
+\label{fig:oraculo90}
+\end{figure}
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=0.50\textwidth]{figura/oraculo/dadosB80.eps}
+\caption{EARO assuming $r$=0.8.}
+\label{fig:oraculo70}
+\end{figure}
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=0.50\textwidth]{figura/oraculo/dadosB50.eps}
+\caption{EARO supposing $r$=0.5.}
+\label{fig:oraculo50}
+\end{figure}
+
+\subsection{Multi-objective Evolutionary Algorithm with Tables and Regularization}
+\label{subsec-mear}
+This Section proposes the MEATR as a method capable of properly exploring the objective space of error functions, producing an interesting approximation of the Oracle used in the EARO. 
+The MEATR works as described in the sequel. 
+Each new individual is evaluated according to more than one objective function. 
+There is a subpopulation (also called table) that stores the best found individuals for each objective.  
+When a table is not full, any new individual enters in the table. 
+If a table is full and a solution is better (according to the objective assigned to the table) than the worst individual stored in the table, the new solution replaces the worst individual. 
+As a consequence, a new individual can enter in more than one table. 
+When selecting an individual for reproduction, a table is randomly chosen first and then a solution of it is randomly picked up. 
+
+The number of subpopulation tables ($T$) can be expanded when convenient. For example, a new table can be included to store the best found solutions according to a linear combination of two considering~$M$ objectives of a problem. For example, the use of several linear combinations of objectives can make the MEATR behaves similarly to the MOO algorithm called MOEA/D~\cite{zhang2007moea_tiago}. 
+Other MEATs from the literature have at least $M+1$ subpopulations, i.e. $M$ tables for the $M$ objectives and an additional one for the corresponding aggregation function. 
+
+Differently from other EAs, each new individual always survive if it enters in one of the subpopulation tables, thus, there is no pool of offspring that directly compete for survival. 
+This procedure makes the subpopulation always updated and assures relatively fast convergence.
+The set of non-dominated solutions obtained from all the tables together (after converging) compose the MEATR's solution set. In practice, the solution found with the best value for the aggregation function has been used as the output (estimation) of the MEATR.
+
+This method has been chosen by its relative simplicity of implementing on FPGA, since it requires fewer modifications when compared to its mono-objective counterpart, i.e. the EAR (parallelized on FPGA~\cite{Souza2006}). 
+The MEATR has computational cost larger than the cost of the EAR since the MEATR evaluates more than one objective function. 
+The additional cost of the MEATR in relation to the EAR increases linearly with the number of objective functions used. 
+
+Finally, it is important to highlight that the computational cost of evaluating several criteria, i.e. $T>M$, is in general near the cost of evaluating $M$ objectives. 
+The $T-M$ additional criteria are linearly or non-linearly combinations of the $M$ objectives of a MOP. Thus, the $M$ objectives can be evaluated only once and their corresponding values used for evaluating all the remaining $T-M$ criteria of tables.
+The MEATR uses $M+2$ tables, i.e. two additional criteria: the aggregation function and another related to knowledge from the problem domain, as described in Section~\ref{subsec-MEATR-faulf-test}. Section~\ref{subsec-efficiency} shows that the running time of the MEATR for estimations from multiple signals increases linearly with $M$. 
+
+\section{Experimental Results}
+\label{sec:results}
+The experimental tests presented in this Section have two main goals: 
+$i$) to show that the MEATR can work similarly to the Oracle of the EARO with a proper $r$ (Section~\ref{subsec-oracle}), 
+i.e. the MEATR can properly use distinct information from multiple signals, as presented in Section~\ref{subsec-MEATR-faulf-test}; 
+$ii$) to verify the level of benefits that the MEATR can provide for estimations of electrical signal parameters, according to the IEEE C37.118 standard for PMUs, as shown in Section~\ref{subsec-phasor-tests}. 
+
+For all the tests performed, 
+the MEATR used subpopulation tables with $10$ individuals each one. 
+Since $M=3$, there are $40$ individuals in $M+1$ tables and $50$ in $M+2$ tables. 
+The total number of generated individuals was $25,000$ for each execution of this method. 
+The remaining parameters of the MEATR were set according to the values presented in Table~\ref{tab:parametros_ag}.
+    
+
+\subsection{The MEATR working as an Oracle}
+\label{subsec-MEATR-faulf-test}
+The experiments presented in this Section refers to the same study case used to illustrate the relevance of the Oracle for multiple signal estimations in Section~\ref{subsec-oracle}. This case is characterized by the difficult of conventional relays in estimating frequency. It corresponds to a permanent fault involving Phase A and Ground (AG) on BGER Busbar of the EPS proposed in~\cite{kizilcay1991_tiago} for evaluation of frequency relays. The diagram of this EPS was shwon in Figure~\ref{fig:eps}, which highlights the localization of the fault at BGER Busbar, that occured at $t=2s$.
+
+\label{subsec-MEATRasOracle}
+\begin{figure}[htb!]
+	\centering
+	\includegraphics[width=0.50\textwidth]{figura/aemt/dadosB.eps}
+\caption{The performance of the MEATR with $M+1$ tables.}
+\label{fig:aemt}
+\end{figure}
+
+The performance of the MEATR using $M+1$ tables, for the $M$ objectives and the aggregation function, is sinthesized in Figure~\ref{fig:aemt}. 
+Although this result is interesting 
+(since the curve of estimated frequencies follows in-average the curve of correct frequencies shifted by a constant), 
+the MEATR performance can be improved in order to approximate it to the EAR with an Oracle with $r \ge 0.8$. In order to achieve that, an additional criterion based on the knownledge from the problem domain can be used to improve the performance.  
+The added criterion is called Phase-swap Heuristic (PH). 
+It is founded on the following heuristic: a voltage transient signal with low magnitude, $S_{low}$, is expected to have less distortions in relation to a pure sinusoidal function than a signal with higher magnitude, since $S_{low}$ depends more on aspects that produce the transient than other signals of the EPS as, for example, the generator frequency. 
+The table assigned to the PH criterion uses $F_{V_{m}}$ (Equation~\ref{eq:Fvm}) to determine the error from the three phase signals. 
+\begin{equation}
+  F_{V_{m}} = \frac{1}{V_{m}} F,
+\label{eq:Fvm}
+\end{equation}
+where $V_{m}$ is the maximum magnitude of the signal of phase $Ph$ and $F$ is given by Equation~\ref{eq:funcao_objetivo}. The smallest $F_{V_{m}}$ obtained from the signals of the three phases is the evaluation used ($F(Ph)$), as shown Equation~\ref{eq:PH}. 
+\begin{equation}
+  F_{PH} = \min_{Ph \in \{A,B,C\}} F_{V_{m}}(Ph),
+\label{eq:PH}
+\end{equation}
+where $Ph$ indexes the phase, $A,B\;or\;C$, of the signal used.
+
+Figure~\ref{fig:aemt_ampl} shows the estimations of the MEATR with $M+2$ criteria for the same event. This MEATR behaved similarly to an EAR using the Oracle with $r \ge 0.8$. Note that the mean square error of the estimations presented in Figure~\ref{fig:aemt_ampl} is $3.09\times10^{-3}$ and the EAR using the Oracle has $3.48\times10^{-3}$ for $r=0.8$ (Figure~\ref{fig:oraculo70}) and $2.55\times10^{-3}$ for $r=0.9$ (Figure~\ref{fig:oraculo90}). Note that all these estimation errors are signficant lower than mean square error of the EAR+Agg (Figure~\ref{fig:mo_agregacao}): $10.24\times10^{-3}$.
+
+From the evolutionary computation perspective, the results obtained by the MEATR place it as the first Multi-objective Evolutionary Algorithm that can work as an Oracle for analyses of multiple signals. 
+Moreover, it can motivate the investigation of other EAs developed for MOO in the problem of signal estimation.  
+\begin{figure}[htb!]
+	\centering
+	\includegraphics[width=0.50\textwidth]{figura/aemt_ampl/dadosB.eps}
+\caption{MEATR perfomance with PH, $M+2$ criteria.}
+\label{fig:aemt_ampl}
+\end{figure}
+
+\subsection{The MEATR performance according to the IEEE standard}
+\label{subsec-phasor-tests}
+The IEEE C37.118 standard defines the requirements of performance for Phasor Measurement Units (PMUs), which are equipement used in EPSs to determine the system state concerning magnitude, frequency and phase angle. The proposition of PMUs for state estimation in EPSs is not new, but their effective use in a large scale is recent. Most of the technology for PMUs is in development, especially in isseus related to EPSs of the future in the context of smart power grids~\cite{massoud2005toward_tiago}. 
+
+%A phasor, also called rotation vector $x(t)$, is a bidimensional representation of a simple harmonic wave (with maximal magnitude $A$) moving in time ($t$):
+%\begin{equation}
+%x(t) = A.cos(\omega t + \phi)
+%\label{eq:onda}
+%\end{equation}
+%In polar coordinates (considering the orthogonal axes $\Re$ and $\Im$), the phasor is given by:
+%\begin{equation}
+%\vec{X} = A(cos(\omega t + \phi)\vec{i} + sin(\omega t + \phi)\vec{j})
+%\label{eq:fasor}
+%\end{equation}
+%also represented as:
+%\begin{equation}
+%\vec{X} = A	e^{i(\omega t + \phi)}.
+%\label{eq:fasor_e}
+%\end{equation}
+
+%The use of phasor to represent the magnitude and phase angle, allow the simplification of many operations needed in the electrical signal management, facilitating operation with senoidal waves that turns in vectorial operations \cite{Martin2008}.
+
+To verify the quality of magnitude and phase estimation, Total Vector Error (TVE) defined in the IEEE C37.118 standard is used, as follows: 
+\begin{equation}
+TVE = \frac{|\vec{X}_{est} - \vec{X}|}{|\vec{X}|},
+\label{eq:TVE}
+\end{equation}
+where $\vec{X} = V_me^{i(\omega t + \phi)}$ is the phasor (the representation in $\Re$$\times$$\Im$ space of a sinusoidal function)~\cite{burnett1994power_tiago}, $\vec{X}$ is the correct phasor value and $\vec{X}_{est}$ is the estimated value. 	
+
+The IEEE C37.118 standard also provides tests (synthetic data) producing signals for evaluating the estimation capabilities of different methods.
+These events corresponds to the application of an unit step function (a sudden variation) to phase, magnitude and frequency of a signal corresponding to the function $V_m(cos(\omega t + \phi)$. 
+Figures~\ref{fig:func_tve_fase}, \ref{fig:func_tve_ampl} and \ref{fig:func_tve_freq} show, respectively, the estimations of the EAR, the MEATR and a commercial relay based on DFT for the signal generated after a step function applied to each parameter of the function at $t=0s$.
+
+The signal used in Figure~\ref{fig:func_tve_fase} presents a half cycle shift in the phase angle at $t=0s$. Immediately after $t=0s$, all the three methods lose quality in estimating, obtaining TVEs larger than $5\%$. After one cycle (considering a reference frequency of $60 Hz$) is completed, both the EAR and the MEATR correctly estimate the new phase of the signal. In fact the MEATR recovers the correct estimations before than the EAR. 
+On the other hand, the commercial relay requires more than 0.10s to stabilize.
+
+Figure~\ref{fig:func_tve_ampl} shows estimations after a decrease of $10\%$ of the signal magnitude. The EAR and the MEATR present similar results. Both methods recover the correct estimations in less than $0.02s$, while the commercial relay requires more than $0.05s$. 
+
+Figure~\ref{fig:func_tve_freq} presents the results for a step function in frequency. The MEATR outperformes the other two methods. Again the commercial relay requires almost $0.10s$ for recovering the correct estimations. 
+The EAR requires more than $0.05s$, while the MEATR needs less than $0.04s$. 
+The sudden frequency variation is relatively more complicate than the other two variations in the signal. 
+The frequency multiplies other variable (time $t$) in the sinusoidal model of the signal, which reveals a non-linearity in the model in relation to frequency variations. 
+The result of this multiplication is also sensible to imprecisions on time measured, since time instants are sampled by different equipment in each system phase. 
+These aspects make estimations more difficult for signals with less smooth variations of the frequency. 
+The MEATR performance for this critical test case was better than the other two evaluated approaches, which do not use an alike-oracle technique.
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{figura/tve/variacao_fase.eps}% 
+\caption{TVEs of the tested methods for sudden phase variation.}%
+\label{fig:func_tve_fase}%
+\end{figure}
+
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{figura/tve/variacao_ampl.eps}% 
+\caption{TVEs of the tested estimators for sudden magnitude variation.}%
+\label{fig:func_tve_ampl}%
+\end{figure}
+
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{figura/tve/variacao_freq.eps}% 
+\caption{TVEs of the tested methods for sudden frequency variation.}%
+\label{fig:func_tve_freq}%
+\end{figure}
+
+The time during transient that each algorithm required to recover the estimations after an event is summarized in Table~\ref{tab:tempo_recuperacao}. 
+The recovery time is only measured after the instant of the occurrence of each event until the TVE is stabilized, i.e. at a level inferior to $0.2\%$.
+Both the EAR and the MEATR present significantly better performance than the commercial relay. The MEATR outperformed the EAR for all the recovery time obtained. 
+
+\begin{table}%
+\caption{Recovering time of the estimatiors.}
+\center
+\begin{tabular}{lccr}
+\hline
+Test case & \multicolumn{3}{c}{Recovering time (s)} \\
+ & DFT & EAR & MEATR \\
+\hline
+\hline
+Phase     & $0.111979$ & $0.026562$ & $0.017708$ \\
+Magnitude & $0.043229$ & $0.015104$ & $0.012500$ \\
+%Frequency & $0.095312$ & $0.050625$ & $0.037708$ \\
+Frequency & $0.095312$ & $0.054166$ & $0.038541$ \\
+\hline
+\end{tabular}
+\label{tab:tempo_recuperacao}
+\end{table}
+
+%The peformances of the EAR and the MEATR have some differences to highlight. 
+%The MEATR presented lower recovering time for phase ($0.017708$s) and magnitude ($0.012500$s) variations, while the EAR was better for the frequency variation ($0.017708$). This last result indicates the IEEE standard C37.118 can not generate critical cases as the one used in Section~\ref{subsec-mear} (to setting the MEATR) and Section~\ref{subsec-MEATRasOracle} (that reveals the importance of an Oracle-like estimator to deal with multiple signal analysis). 
+
+%In other words, The IEEE Standard C37.118 qualifies the MEATR as a relevant new PMU, on the other side, this standard does not evaluates directly signals from unbalanced phases and significant different magnitudes among other aspects that can make estimations more critical. A new set of signals representing critical events can be synthesized by applying step functions of distinct types (phase, magnitude and frequency) and intensities for each phase, producing relatively complex variations on the standard phasor. Such proposal will extend the IEEE Standard C37.118 for simulating critical events, that supposedly requires estimators that extract information from multiple signals to succeed. 
+%Although the importance of this proposal, it requires a new entire paper to properly describe the standard extension and methods perfomance.   
+
+%TIAGO, VOCE GEROU UM SINAL PARA CADA FASE PARA CADA UMA DESSAS VARIACOES NA FASE, NA MAGNITUDE E NA FREQUENCIA ??? OU GEROU UM SINAL SO', ISTO E', APOS O DEGRAU O SINAL E' O MESMO EM TODAS AS FASES ???
+%ISSO E' IMPORTANTE PARA EU FAZER AS CONCLUSOES DESTA SECAO DE FORMA COERENTE!!
+
+%Foi simulado um sinal de três fases, e o mesmo erro nas tres fases simuladas.
+
+%SERIA MELHOR TESTAR O MEATR+(POPULACAO DE 20). PARECE QUE SO' O MEAT (E NAO O MEATR) FOI TESTADO COM POPULACAO DE 20. FOI ISSO ??
+%O MEAT foi com 5 individuos, a regularização não atrapalha ele
+
+\subsection{Computational Efficiency of EAR and MEATR}
+\label{subsec-efficiency}
+Real-time estimations using the EAR and the MEATR are obtained 
+by implementating them on a FPGA.  
+This implementation of the EAR samples a continous signal using
+an AD convertor~\cite{Coury2009} with sampling rate of $960Hz$. 
+Thus, a new estimation must be completed in less than $\frac{1}{960Hz}=1.0417ms$. 
+Each individual evaluation is completed in $2$ clock cycles at $50MHz$ (using the FPGA \textbf{EPS260F672C3} from Altera). 
+The bootleneck in terms of computing time is the individual evaluations according to the objective function. 
+The FPGA implementation of the EAR~\cite{couryfrequency_tiago} evaluates $6$ individuals in parallel, corresponding to $6$ calculations of Equation~\ref{eq:funcao_objetivo}. 
+Thus, $3$ evaluations per cycle are performed in average.    
+Since the MEATR requires the evaluation of~$M=3$ objectives, 
+$1$~individual can be evaluated in average. 
+Then the maximal number of individuals ($N_{ind}$) that can be managed in $1.04ms$ by the MEATR is: 
+\begin{equation}
+N_{ind} = \frac{6}{2\times3}\frac{50 MHz}{960 Hz} = 52,083.
+\label{eq:individuos}
+\end{equation}
+This number of individuals is enough to perform more than~$1$ thousand generations with $50$ individuals each. In fact, the test results from the MEATR presented in Sections~\ref{subsec-MEATR-faulf-test} and~\ref{subsec-phasor-tests} used a total of $25,000$ individuals.
+ 
+Table~\ref{tab:tempo_avaliacao} shows the computing time of the MEATR on FPGA estimated by using average of~$1$ individual (with $3$ objectives) evaluated at each cycle. The MEATR generates $25,000$ individuals, resulting in $0.500ms$. 
+Thus, each of the $3$ objectives adds in average $0.166s$ to the computing time of the MEATR on FPGA. 
+
+The addition of a criterion ($T=M+1$) requires~$1$ extra cycle per individual to evaluate it from the three previously calculated objectives. 
+Thus, $2$~individuals are computed in~$3$ cycles. 
+As a consequence, the MEATR on FPGA requires $\frac{3\times25,000}{2}$ cycles of $\frac{1}{50M}s$, resulting in~$0.750ms$ of computing time. 
+Note that other criteria can be included without augmenting the computing time since they can all be parallelly evaluated in the extra cycle (assuming enough hardware space in the FPGA).
+Thus, the computing time is limited to $0.750ms$ for $T > M$.    
+
+In addition, Table~\ref{tab:tempo_avaliacao} also shows that the measured computing time of a MEATR developed in software increases with the number of criteria ($T>M$). The software was written in C language, compiled by GCC-4.4.1 and run in a core i5 2.4GHz with 3.0 GRAM. 
+Note that the augment for each additional criterion is small in relation to the computing time required by each objective added, as expected~(see Section~\ref{subsec-mear}). 
+%The values for the MEATR in software were obtained running in a 2.4GHz processor, without the use of implicit paralelization. 
+%, with a mean of 30,000 evaluations.
+\begin{table}%
+\caption{The computing time of the EAR and the MEATR for $1\le M \le3$ and $1\le T-M\le 2$.}
+\center
+\begin{tabular}{lcccr}
+\hline
+\multirow{2}{*}{Method} & \multicolumn{2}{c}{Relations of Numbers of }           & \multicolumn{2}{c}{Computing Time (ms)} \\
+                       &  \multicolumn{2}{c}{Criteria ($T$) and Objectives (M)}  &   FPGA    &   Software \\
+\hline
+\hline
+                  EAR & $M=1$                         & $T=1$ & $0.166$ & $8,690$  \\\hline
+\multirow{4}{*}{MEATR}&\multirow{3}{*}{$1\le  M \le3$}& $T=1$ & $0.166$ & $10,207$ \\
+                      &                               & $T=2$ & $0.333$ & $12,843$ \\
+                      &                               & $T=3$ & $0.500$ & $14,712$ \\
+                      &\multirow{2}{*}{$1\le T-M\le2$}& $T=4$ & $0.750$ & $14,862$ \\
+                      &                               & $T=5$ & %$0.666$ 
+                                                           $0.750$  & %$16,426$ \\
+                                                                      $15,012$ \\  
+\hline
+\end{tabular}
+\label{tab:tempo_avaliacao}
+\end{table}
+
+
+\section{Conclusions}
+\label{sec:conclusion}
+The paper proposed an application of a signal parameter estimator (magnitude, frequency and phase) based on a Multi-objective Evolutionary Algorithm. The algorithm was modeled in order to optimize the use of the FPGA hardware to execute simultanously nondependent operations, the calculation of mathematical functions and data transfer. The gain in time achieved by the parallelization on a FPGA is used to evaluate more individuals in a search space.
+
+The multi-objective approach enables more security and quality in the estimation, once different error measurements are compared to obtain a better result. Regularization is also used to avoid that the EA evaluates frequency values out of the possible range of a synchronous inertial generator. 
+The regularization increases the smoothness of the results since it prevents more variation between two signal samples. 
+
+The multi-objective approach makes possible to evaluate multiple signals. 
+The results confirm the effectiveness of the method for a fault in the EPS. 
+The proposed multi-objective algorithm, the MEATR, can deal with signals from unbalanced phases, even in the case having a phase signal with zero magnitude. 
+The MEATR has recovered the correct estimations after a transient event faster than a commercial relay based on DFT, according to the IEEE C37.118 standard. 
+
+The proposed MEATR is an approach that is a promising method of processing multiple signal generated in smart power grids, since it can analyze information from each signal and from combinations of them, enabling a high level of accuracy in choosing the most adequate information to perform the estimations. The results suggest that the MEATR, as well as other Multi-objective Evolutionary Algorithms are relevant methodologies for the development of EPSs of the future.
+
+\section*{Acknowledgement}
+The authors would like to thank FAPESP (research foundation of the state of Sao Paulo, Brazil) for the financial support provided to the research presented in this paper.
+
+\bibliographystyle{IEEEtran}
+\bibliography{ieee}
+\end{document}

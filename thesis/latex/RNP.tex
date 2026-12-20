@@ -1,0 +1,305 @@
+\chapter{Representação para Algoritmos Evolutivos}
+\label{cap:RNP}
+
+Para solucionar PPRs de larga-escala são necessárias AEs com representações (estruturas de dados) eficientes de grafos. Isso significa que as codificações tradicionais com um \textit{string} binário de características podem ser inadequadas para solucionar problemas com milhares de arestas, gerando soluções que correspondem a grafos e portanto não gera-se redes úteis na prática. Com isso, o tempo de computação para se gerar redes adequadas nesses casos, pode se tornar excessivo para grafos de larga-escala inviabilizando o uso de AEs para PPRs. Como forma de resolver problemas das representações convencionais, novas representações têm sido propostas \cite{Rothlauf2006}.
+
+Pode-se encontrar na literatura diversos tipos de representações para PPRs que utilizam AEs. Algumas das principais representações utilizadas para esse problema são: 
+
+\begin{enumerate}
+	\item Vetor de características \cite{Palmer1994};
+	\item Predecessores \cite{Abuali1995};
+	\item \textit{Blob Code} \cite{Julstrom2005};
+	\item Número de Prüfer \cite{Zhou1997};
+	\item Tendência de Ligação e Nó \cite{Palmer1994};
+	\item Precendentes Diretos \cite{Carvalho2001} ;
+	\item \textit{NetKeys} \cite{Rothlauf2002};
+	\item Conjunto de Arestas \cite{Raidl2000};
+	\item Representação Nó-Profundidade \cite{Delbem2004}.
+	\end{enumerate}
+
+Para a análise da eficiência de uma representação aplicadas a AEs, deve-se considerar um conjunto de propriedades, apresentadas em \cite{Raidl2003}: 
+
+\begin{itemize}
+	\item Espaço: as representações não devem exceder na quantidade de memória (utilizar o suficiente);
+	\item Tempo: a complexidade de tempo para realizar a avaliação, recombinação e mutação das representações deve ser pequeno. Para a avaliação de uma representação de árvores geradoras, geralmente, a decodificação é inclusa no processo;
+	\item Factibilidade: Todas as representações, em particular as obtidas por recombinação e mutação, devem ser representar por soluções factíveis do problema;
+	\item Cobertura: as representações devem ser capazes de representar todas as possíveis soluções do problema, explorando todo o espaço de busca;
+	\item Tendência: Em geral, todas as soluções devem ser igualmente provavéis de serem representadas, representações com maior tendência em codificar alguns tipos de soluções, apenas é favorável se estiverem próximas do ótimo global;
+	\item Localidade: representações que foram pouco alteradas devem produzir pequenas alterações nas árvores representadas; 
+	\item Hereditariedade: os operadores de recombinação devem preservar a maioria da arestas dos pais no filhos, o ideal seria que todas as arestas presentes nos pais estejam nos filhos;
+	\item Restrições: as restrições dos problemas devem ser inclusas com facilidade ao mesmo, sem haver grandes modificações;
+	\item Hibridismo: os operadores da representação devem possibilitar a inserção de heurísticas do problema; 
+	\item Grafos esparsos: a representação deve codificar soluções em grafos não completos, mantendo as características que possuiam antes.
+\end{itemize}
+
+Além dessas propriedades citadas por \cite{Raidl2003}, deve-se considerar outros três aspectos apresentados em \cite{Rothlauf2006} para avaliar uma representação:
+
+\begin{itemize}
+	\item Localidade: pequenas alterações na representação devem produzir poucas alterações na árvore correspondente, isso é chamado de alta localidade. A Representação com baixa localidade é quando as pequenas alterações produzem grandes modificações na árvore correspondente, esse processo torna o AE similar a um método de busca aleatória;
+	\item Escalabilidade: as representações que privilegiam alguns genes mais que outros, para solucionar um problema reduzem a velocidade de convergência dos AEs, por isso, é preferível que as representações não possuam a escalabilidade dos genes;
+	\item Redundância: quando mais de uma representação codifica a mesma árvore, em representações similares que codificam árvores iguais não há modificação na complexidade do problema, caso contrário, pode aumentar ou diminuir a complexidade do problema, alterando-o. 
+\end{itemize}
+
+\section{Vetor de Características}
+
+
+\section{Predecessores}
+
+\section{Número de Prufer}
+
+\section{Conjunto de arestas}
+
+
+
+
+Em \cite{Raidl2003}, diversas representações na construção de arvores são comparadas e em \cite{Lima2009} tais representações são comparadas com a RNP, mostrando ser mais eficientes em relação às codificações para PPRs existentes na literatura. A Tabela \ref{tab:complexrepr} apresenta o comparativo de complexidade entre tais representações, são considerados a complexidade de tempo necessária para obter somente redes factíveis em grafos completos. A Factibilidade é a capacidade de gerar somentes redes factíveis para grafos completos e não-completos.
+
+\begin{table}[ht]
+	\centering
+		\begin{tabular}{|c|c|c|c|c|c|p{3cm}|}
+\cline{1-6}
+Representação & Espaço & Tempo &  \multicolumn{2}{|c|}{Factibilidade} & Representação   \\ \cline{4-5}
+                                                  & & & Completo & Esparso  & Explícita \\ 
+                                                                    & & & & & de Florestas \\ \cline{1-6} 
+Vetor de   &  $O(m)$ & $O(m)$ & Sim & Sim &  Não    \\ 
+Características &  &     &     &      &     \\ \cline{1-6}
+Predecessores &          $O(n)$ & $O$${(n^2)}$ & Sim & Não &  Não    \\ \cline{1-6}
+\textit{Blob Code} &     $O(n)$ & $O(n^2)$ & Sim & Não &  Não    \\ \cline{1-6}
+Número de  &        $O(n)$ & $O(n log n)$ & Sim & Não &  Não    \\ 
+Prüfer      &            &        &    &   &    \\  \cline{1-6}
+Tendência de   &  $O(m + n)$ & $O(m + n log n)$ & Sim & Sim &  Não   \\ 
+Ligação e Nó    &   &   &    &   &        \\  \cline{1-6}
+Precedentes  &      $O(n)$ & $O(n + m)$ & Sim & Sim &  Não    \\ 
+Diretos        &   &    &   &   &                        \\  \cline{1-6}
+\textit{NetKeys} &         $O(m)$ & $O(m log m)$ & Sim & Sim &  Não    \\ \cline{1-6}
+Conjunto de &      $O(n)$ & $O(n)$ & Sim & Sim &  Não    \\
+Arestas    &    &    &    &   &                  \\  \cline{1-6}
+RNP &     $O(|T_{de}$|+  & $O(|T_{de}$|+     & Sim & Sim &  Sim  \\ 
+& |$T_{para}$| + $t$) &  |$T_{para}$| + $t$)  & &  & \\ \cline{1-6}
+			
+		\end{tabular}
+	\caption{Comparativo de complexidade das representações, onde \textit{m} é o número de arestas do grafo e \textit{t} o número de florestas e \textit{n} o número de nós.}
+	\label{tab:complexrepr}
+\end{table}
+\clearpage
+
+
+\section {Representação Nó-Profundidade}
+
+A Representação Nó-Profundidade (RNP) baseia-se nos conceitos de caminho e profundidade do nó em uma árvore de grafos \cite{Delbem2003}. É uma codificação criada com o objetivo de melhorar o desempenho dos AEs para a resolução de PPRs, buscando gerar soluções factíveis \cite{Lima2009}. 
+
+Os processos de construção de árvores de grafos, utilizando os métodos enumerados na Tabela \ref{tab:complexrepr} possuem complexidade variando entre $O(n)$, $O(nlog(n))$ e $O$($n^2$), onde $n$ é o número de nós do grafo. No caso da RNP, o tempo de computação médio para a construção de uma árvore geradora é $O(\sqrt{n})$. Esse resultado foi verificado experimentalmente e mostra que a RNP possui uma eficiência em tempo superior a dos outros métodos  \cite{Delbem2009} . Dessa forma, as vantagens da RNP são mais relevantes para PPRs que envolvam árvores muito grandes.
+
+ A RNP armazena informações relativas à profundidade de cada nó de uma árvore. A sua estrutura consiste basicamente em um vetor ou uma lista contendo um par de valores (\textit{n}$_x$, \textit{d}$_x$). O primeiro campo $(n_x)$ informa o nó e o segundo ($d_x$) indica a profundidade desse nó na árvore \cite{Libralao2005}, a árvore é obtida por meio de uma busca em profundidade no grafo a partir do nó raiz. Na Figura \ref{fig:RNP} é ilustrada a estrutura RNP.  
+Um aspecto importante a ser ressaltado na RNP, que inexiste na maioria das outras representações, é a possibilidade de codificar também florestas geradoras, além das árvores geradoras \footnote{Árvore é dita geradora quando todos os nós do grafo estão interligados entre si, sem nós isolados}. Para isso, é utilizado um conjunto de RNPs que são acessados por meio de um vetor que armazena os ponteiros para cada uma das RNPs das árvores da floresta \cite{Delbem2003}. 
+
+
+\begin{figure}[h]
+	\centering
+	\subfigure[]{\includegraphics[width=.60\textwidth]{figuras/RNP1.png}}
+	\subfigure[]{\includegraphics[width=.50\textwidth]{figuras/representaRNP.png}}
+		\caption{Árvore de grafo (a) e sua RNP correspondente (b).}
+	\label{fig:RNP}
+\end{figure}
+
+
+
+
+Com o objetivo de produzir novas florestas geradoras ou árvores de grafos de forma eficiente para esta representação foram desenvolvidos em \cite{Delbem2004}, dois operadores de reprodução, também chamados de operadores de mutação por meio dos quais uma nova solução é gerada a partir de apenas uma outra solução. Esses operadores foram nomeados de Operador 1 e Operador 2. Ambos os operadores funcionam de forma similar, transferindo uma sub-árvore (árvore podada) a partir de uma árvore origem $T_{de}$ para uma árvore destino $T_{para}$. 
+
+A diferença existente entre eles é que no Operador 1, a raiz da árvore podada não é alterada em $T_{de}$ e $T_{para}$; enquanto que, no Operador 2, é escolhido um novo nó em T$_{para}$ como a raiz da árvore podada. Por essa razão, o primeiro operador depende do nó \textit{p}, pertencente à $T_{de}$, no qual representa a raiz da sub-árvore a ser podada e o nó \textit{a}, pertencente à $T_{para}$, que indica onde \textit{p} será inserida. O segundo operador depende dos dois nós além do nó \textit{r} que será a nova raiz da sub-árvore podada em $T_{para}$. Ambos os operadores estão descritos nos itens a seguir.
+
+\subsection{Operador 1} \label{operador 1}
+O Operador 1 utiliza como entrada do algoritmo os nós \textit{p} e \textit{a}, os quais são previamente determinados. Um método eficiente para a escolha adequada dos nós $p$ e $a$ é descrito no Apêndice A. O nó \textit{p} indica a raiz da nova subárvore que será transferido e o nó \textit{a} indica um nó adjacente a \textit{p} em um G diferente da árvore de destino ($T_{de}$). A RNP é implementada por meio de um array. É necessário informar também os índices $p$ ($i_p$) e a ($i_a$) nos vetores $T_{de}$ e $T_{para}$. O Algoritmo \ref{alg:operador1}, descreve os passos do funcionamento desse algoritmo e a Figura \ref{fig:op1rnp} apresenta um exemplo da aplicação do Operador 1.
+
+\begin{algorithm}[h!tp]
+\caption{RNP - Operador 1} \label{alg:operador1}
+//Seja $F$ o \emph{array} de ponteiros para as RNPs da floresta geradora (entrada)
+
+//Seja $F'$ o \emph{array} de ponteiros para as RNPs (árvores) da floresta geradora resultante (saída)
+
+//Sejam $T_{de}$ e $T_{para}$ as RNPs das árvores dos nós $p$ e $a$, respectivamente
+
+//Seja $|T_{x}|$ é o tamanho da RNP de $T_x$
+
+//Seja $i_p$ e $i_a$ índices dos nós nos \emph{arrays} (entrada)
+
+(1) Determine o intervalo $(i_p, \ldots, i_l)$ em $T_{de}$ percorrendo a RNP, a partir de $i_p$, enquanto $de_i > de_{i_p}$ e $i < |T_{de}|$, faça $i_l = i-1$
+
+//o intervalo $(i_p, \ldots, i_l)$ correspondente aos nós da subárvore enraizada em $p$;
+
+(2) Copie em $T'_{para}$ as posições de $T_{para}$ de $i = 1$ até $i_a$;
+
+(3) Copie as posições de $(i_p, \ldots, i_l)$ de $T_{de}$ em $T'_{para}$ a partir da posição $i_a+1$ e atualize os valores de profundidade: $de_i = de_i-de_{i_p}+de_{i_a}+1$;
+
+(4) Copie as posições de $T_{para}$ de $i = i_a+1$ até $|T_{para}|$, em $|T'_{para}|$ a partir da posição $i_{a}+(i_{e}-i_{p})+2$;
+
+(5) Copie em $T'_{de}$ as posições de $T_{de}$ que não pertencem ao intervalo $(i_p, \ldots, i_l)$;
+
+(6) Copie os ponteiros das RNPs de $F$ para $F'$ e atualize os ponteiros de $T_{de}$ e $T_{para}$ para $T'_{de}$ e $T'_{para}$;
+
+\end{algorithm}
+
+                           
+                 
+
+
+\begin{figure}[h]
+	\centering
+	\subfigure[Árvore de origem ($T_{de}$) e Árvore de destino ($T_{para}$) e suas representações nó-profundidade.]{\includegraphics[width=.50\textwidth]{figuras/op1rnpfoto1.PNG}}
+	\subfigure[Árvore podada ($T_{tmp}$) e sua representação nó-profundidade.]{\includegraphics[width=.30\textwidth]{figuras/op1rnpfoto2.PNG}}
+	\subfigure[Novas árvores geradas ($T'_{de}$) e ($T'_{para}$) e suas representações.]{\includegraphics[width=.45\textwidth]{figuras/op1rnpfoto3.PNG}}
+	\caption{Novas árvores geradas ($T'_{de}$) e ($T'_{para}$) e suas representações, utilizando Operador 1.}
+	\label{fig:op1rnp}
+\end{figure}
+ 
+ \clearpage
+
+\subsection{Operador 2}
+Diferentemente do Operador 1 que requer dois argumentos para manipular uma árvore, com auxílio do Operador 2 deve-se ter três argumentos predefinidos: além dos nós \textit{p} e \textit{a} é acrescido o nó \textit{r}. O nó \textit{r} indica a nova raiz da subárvore. Para manipulação por meio deste operador são realizadas algumas alterações no Algoritmo \ref{alg:operador1} apresentado anteriormente. As modificações estão nos Passos 2 e 3 do algoritmo, sendo assim, diferem na criação e armazenamento das sub-árvores podadas \cite{Delbem2004}.
+
+O Passo 1 equivale ao Passo 2 do Operador 1, substituindo a faixa $i_p$ - $i_l$ por $i_r$ - $i_l$. Essa etapa retorna também um vetor $T_{tmp1}$. O Passo 2 considera o caminho entre os nós \textit{r} e \textit{p} como nós da sub-árvore, ou seja, tendo-se $r_0$, $r_1$, $r_2$, $\ldots$, $r_n$, faz-se $r_0$ = $r$ e $r_n$ = $p$. Dessa forma, a sub-árvore que tem $r_1$ como raiz conterá a sub-árvore com a raiz $r_0$. A sub-árvore com raiz em $r_2$ conterá a sub-árvore com raiz em $r_1$ e assim por diante. No Passo 2, são copiadas as sub-árvores enraizadas em $r_j$ ($j$ = 1,$\ldots$, $n$) excluindo-se a sub-árvore com raiz em $r_{j-1}$, posteriormente atualizam-se as profundidades e armazena-se o resultado em um vetor temporário $T_{tmp2}$.
+O Passo 3 é similar ao realizado no Operador 1, trocando-se $T_{tmp1}$ pela união de $T_{tmp1}$ com $T_{tmp2}$. Os Passos 4 e 5 são os mesmos nos dois operadores.
+
+\begin{figure}[h]
+	\centering
+	\subfigure[Árvore de origem ($T_{de}$) e Árvore de destino ($T_{para}$) e suas representações nó-profundidade.]{\includegraphics[width=.50\textwidth]{figuras/op2rnpfoto1.PNG}}
+	\subfigure[Árvore podada ($T_{tmp}$) e sua representação nó-profundidade.]{\includegraphics[width=.30\textwidth]{figuras/op2rnpfoto2.PNG}}
+	\subfigure[Novas árvores geradas ($T'_{de}$) e ($T'_{para}$) e suas representações.]{\includegraphics[width=.45\textwidth]{figuras/op2rnpfoto3.PNG}}
+	\caption{Novas árvores geradas ($T'_{de}$) e ($T'_{para}$) e suas representações, utilizando Operador 2.}
+	\label{fig:op2rnp}
+\end{figure}
+
+\clearpage
+
+
+\section {Representação Nó-Profundidade e Grau}
+
+A Representação Nó-Profundidade e Grau (RNPG) é uma estrutura dados que foi desenvolvida baseada na melhoria dos operadores da RNP. Essa codificação representa uma árvore com raiz baseado na profundidade dos nós. A RNPG de uma árvore é representada por uma seqüência tripla de argumentos ordenados ($n_x$, $d_x$, $g_x$), onde $n_x$ é um nó, $d_x$ é a profundidade e $g_x$ é o grau do nó na árvore \cite{Delbem2004}. O grau de um nó de uma árvore é a soma dos vértices o qual o determinado nó está conectado.
+
+O desenvolvimento da RNPG, possibilita a minimização da complexidade de tempo da representação para a resolução de grandes problemas (milhares e milhões de instâncias) e a eficiência para soluções de PPRs em tempo real. Isso ocorre, pelo terceiro argumento armazenado, o grau do nó de uma árvore. Essa informação adicional possibilita determinar eficientemente os vértices necessários para a construção da nova árvore. Deve-se observar que muitas das representações existentes possuem baixa eficiência para trabalhar com PPRs em larga-escala e em tempo real. A RNPG é comprovado teórica e experimentalmente que seu tempo de computação médio é $O$($\sqrt{n}$), comparado as outras representações \cite{Delbem2009}, \cite{Lima2009}. No entanto, a implementação dessa representação é mais difícil que a RNP, devido ao terceiro argumento armazenado (grau). É importante ressaltar que a RNP possui tempo médio de computação aproximado aos da RNPG para florestas com $O$($\sqrt{n}$) árvores. Por isso, a RNP torna-se mais adequada para vários PPRs do mundo real \cite{Delbem2009}. 
+
+A RNPG possui dois operadores similares ao da RNP para manipular florestas geradoras, denominados PAO (do inglês, \textit{Preserve Ancestor Operator}) e o CAO (do inglês, \textit{Change Ancestor Operator}). Similarmente aos operadores da RNP, utilizando os operadores PAO e CAO é transferida uma subávore podada da árvore de origem para uma árvore de destino. Para ambos operadores são necessárias duas árvores uma árvore de origem e uma de destinos. Assim, são removidos uma subárvore de uma árvore para então inseri-la em outra árvore pertencente à mesma floresta, gerando uma nova floresta. 
+
+Com o operador PAO a raiz da nova árvore permanece a mesma da árvore de origem, ao contrário do operador CAO. Por isso, em geral, o operador PAO produz alterações menores; enquanto o operador CAO gera maiores mudanças \cite{Lima2009}. Na seqüência \ref{sectiopaocao} são descritos os operadores PAO e CAO.
+
+\subsection { Operadores PAO da RNPG}
+\label{sectiopaocao}
+
+Para manipular árvores por meio do operador PAO são necessários dois vértices como entrada: o vértice de corte \textit{p} e o vértice \textit{a}, esse vértice deve ser adjacente a \textit{p}. O funcinamento do operador PAO é dado pela remoção de um seguimento de um \textit{array} iniciado no nó \textit{p} da ávore de origem ($T_{de}$), após isso, esse seguimento é inserido à direita de um nó \textit{a} na árvore de destino ($T_{para}$). O operador PAO realiza a recombinação de duas árvores para gerar duas novas árvores. Para isso, é escolhido um ponto de recombinação no \textit{array} de profundidade das duas árvores e, posteriormente, trocam-se apenas os segmentos correspondentes às profundidades. O \textit{array} dos nós é mantido, assim, são copiados para os RNP dos filhos. A Figura \ref{fig:op1rnpg} a estruturas das árvores pais e a operação de PAO aplicada e os filhos resultantes.
+
+Um Pseudocódigo do PAO é apresentado no Algoritmo \ref{alg:pao}, considerando que o nó \textit{p} e seu índice $i_p$ em $T_{de}$ e o nó a e seu índice $i_a$ em $T_{para}$ foram selecionados.
+
+ Existe também a possibilidade de efetuar a recombinação entre duas RNPs de tamanhos diferentes. Nesse caso, é necessário recalcular a profundidade do nó remanescente a partir do ponto de recombinação. 
+
+\begin{algorithm}[htb]
+\caption{Pseudocódigo de PAO.} \label{alg:pao}
+\footnotesize{
+//Seja $F$ a estrutura para a floresta geradora com os ponteiros para as RNPGs (entrada)
+
+//Seja $F'$ a estrutura para a floresta geradora resultante com os ponteiros para as RNPGs (saída)
+
+//Sejam $T_{de}$ e $T_{para}$ as RNPGs das árvores dos nós $p$ e $a$, respectivamente
+
+//Sejam $T'_{de}$, $T'_{para}$ as RNPGs das novas árvores após a aplicação da operação.
+
+//Seja $|T_{x}|$ é o tamanho da RNPGs de $T_x$
+
+//Seja $i_p$ e $i_a$ índices dos nós nas RNPGs (entrada)
+
+(1) Determine o intervalo $(i_p, \ldots, i_l)$ em $T_{de}$ percorrendo a RNPGs, a partir de $i_p$, enquanto $de_i > de_{i_p}$ e $i < |T_{de}|$, faça $i_l = i-1$;
+
+//o intervalo $(i_p, \ldots, i_l)$ correspondente aos vértices da subárvore enraizada em $p$;
+
+(2) Copie em $T'_{para}$ as posições de $T_{para}$ de $i = 1$ até $i_a$. Incremente o grau de $i_a$ por 1, $deg_{i_a} = deg_{i_a}+1$;
+
+(3) Copie os dados de $(i_p, \ldots, i_l)$ para $T'_{para}$ a partir da posição $i_a+1$ e atualize os valores de profundidade desses nós $de_{x} = de_{x}-de_{i_p}+de_{i_a}+1$;
+
+(4) Copie em $T'_{para}$, a partir de $i_a+i_l-i_p+1$, as posições de $T_{destino}$ de $i = i_a+1$ até $|T_{para}|$;
+
+(5) Copie em $T'_{de}$ as posições de $T_{de}$ que não pertencem ao intervalo $(i_p, \ldots, i_l)$. O grau do ancestral de $p$ deve ser diminuído de um;
+
+(6) Copie a floresta da estrutura de dados $F$ e gere $F'$ alterando os ponteiros das RNPGs $T_{de}$ e $T_{para}$ para os ponteiros das RNPGs $T'_{de}$ e $T'_{para}$, respectivamente. Calcule o número de nós adjacentes a $T'_{de}$ e $T'_{para}$ e armazene na estrutura $F'$;
+
+(7) Atualize as matrizes $\Pi_{v_x}$ para cada $v_x$ em $T'_{de}$ e $T'_{para}$.
+}
+\end{algorithm}
+
+  
+
+
+\begin{figure}[h]
+	\centering
+	\subfigure[Árvore de origem ($T_{de}$) e Árvore de destino ($T_{para}$) e suas representações nó-profundidade e grau]{\includegraphics[width=.50\textwidth]{figuras/PAOfig1rnpg.png}}
+	\subfigure[Árvore podada ($T_{tmp}$) e sua representação nó-profundidade e grau]{\includegraphics[width=.30\textwidth]{figuras/PAOfig2rnpg.png}}
+	\subfigure[Novas árvores geradas ($T'_{de}$) e ($T'_{para}$) e suas representações.]{\includegraphics[width=.45\textwidth]{figuras/PAOfig3rnpg.png}}
+	\caption{Novas árvores geradas ($T'_{de}$) e ($T'_{para}$) e suas representações, utilizando o operador PAO. Um trecho do $array$ iniciado nó $p$ da árvore $T_{de}$ é removido e depois inserido a direita de um nó $a$ em $T_{para}$, sendo os nós $p$ e $a$ adjacentes a $G$.}
+	\label{fig:op1rnpg}
+\end{figure}
+
+\clearpage
+
+\subsection{Operador CAO da RNPG}
+
+O operador CAO é similar ao operador 2 da RNP, porém, é armazenado o terceiro argumento refente ao grau da árvore. Para realizar a recombinação por meio do operador PAO são necessários três vértices como entrada: um vértice de corte \textit{p}, o novo vértice raiz \textit{r} e o vértice adjacente \textit{a}, além de seus índices $i_p$, $i_r$ e $i_a$, respectivamente. O pseudocódigo do CAO é apresentado no Algoritmo \ref{alg:cao}.
+
+
+
+
+\begin{algorithm}[htb]
+\caption{Pseudocódigo de CAO.} \label{alg:cao}
+\footnotesize{
+
+//Seja $F$ a estrutura para a floresta geradora com os ponteiros para as RNPGs (entrada)
+
+//Seja $F'$ a estrutura para a floresta geradora resultante com os ponteiros para as RNPGs (saída)
+
+//Sejam $T_{de}$ e $T_{para}$ as RNPGs das árvores dos nós $p$ e $a$, respectivamente
+
+//Sejam $T'_{de}$, $T'_{para}$ as RNPGs das novas árvores após a aplicação da operação.
+
+//Seja $|T_{x}|$ é o tamanho da RNPG de $T_x$
+
+//Seja $i_p$, $i_r$ e $i_a$ índices dos nós nas RNPGs (entrada)
+
+(1) Determine o intervalo $(i_r, \ldots, i_{lr})$ em $T_{de}$ percorrendo a RNPG, a partir de $i_p$, enquanto $de_i > de_{i_p}$ e $i < |T_{de}|$, faça $i_l = i-1$. Esse Passo é similar ao Passo 1 de PAO;
+
+//o intervalo $(i_r, \ldots, i_{lr})$ correspondente aos nós da subárvore enraizada em $r$;
+
+(2) Copie em $T'_{para}$ as posições de $T_{para}$ de $i = 1$ até $i_a$. Incremente o grau de $i_a$ por 1, $deg_{i_a} = deg_{i_a}+1$;
+
+(3) Copie os dados de $(i_r, \ldots i_{lr})$ para uma RNPG temporária $T_{tmp1}$ e atualize os valores de profundidade $de_{v_x} = de_{v_x}-de_{i_r}+de_{i_a}+1$;
+
+(4) Considere os índices entre $r$ e $p$ em $T_{de}$, que possuem $de_{i_p} \leq de_{i} < de_{i_r}$, como $i_{r_0}, i_{r_1}, \ldots, i_{r_{\widehat{n}}}$, $i_r=i_{r_0}$ e $i_p=i_{r_{\widehat{n}}}$. Para encontrar os índices $i_{r_y}$, começando de $y=0$ faça $i_k = i_{r_y}$ e decremente $i_k$ até $de_{i_k} = de_{i_{r_y}}-1$ ou $i_k = i_p$, e faça $i_{r_{y+1}} = i_k$. Construa $T_{tmp2}$ copiando os intervalos dos $i_{r_y}$, calculados como no Passo 1,  sem o intervalo de $i_{r_{y-1}}$, com $y$ começando de $1$, e atualize a profundidade dos nós por $de_{x} = de_{x}-de_{i_{r_y}}+i+de_{i_a}+1$. O grau de $r$ deve ter um incremento de um e o grau de $p$ deve ter um decremento de um;
+
+(5) Copie os dados de $[T_{tmp1},T_{tmp2}]$ para $T'_{para}$ a partir da posição $i_a+1$. O grau de $a$ deve ser incrementado de um;
+
+(6) Copie em $T'_{para}$, a partir de $i_a+i_l-i_p+1$, as posições de $T_{para}$ de $i = i_a+1$ até $|T_{para}|$;
+
+(7) Construa a nova representação $T'_{de}$ removendo os dados de $T_{tmp1}$ e $T_{tmp2}$ de $T_{de}$. O grau do ancestral de $p$ deve ser diminuído de um;
+
+(8) Copie a floresta da estrutura de dados $F$ e gere $F'$ alterando os ponteiros das árvores $T_{de}$ e $T_{para}$ para os ponteiros das árvores $T'_{de}$ e $T'_{para}$ respectivamente. Calcule o número de nós adjacentes a $T'_{de}$ e $T'_{destino}$ e armazene na estrutura $F'$;
+
+(9) Atualize as matrizes $\Pi_{v_x}$ para cada $v_x$ em $T'_{de}$ e $T'_{para}$.
+}
+\end{algorithm}
+
+\clearpage
+
+\section{Comparativo Representações}
+
+A Figura \ref{fig-tamanhoXtempo} ilustra um gráfico comparativo dos tempos de execução de diferentes AEs, diversificando as representações para o problema da árvore geradora mínima com restrição de grau. As representações empregadas nos AEs são: AENG utiliza a RNPG; o AEN utiliza RNP; o AGNP é empregado Número de Prufer e no AGCE é aplicado Conjunto de Arestas \cite{Delbem2009}.    
+
+\begin{figure}[H]
+\begin{center}
+\includegraphics[scale = 0.6]{figuras/tempo1.png}
+\caption{Tempo de execução de AENG, AEN, AGCE e AGNP para problema da árvore geradora mínima com restrição de grau.}
+\label{fig-tamanhoXtempo}
+\end{center}
+\end{figure}
+
+Com base no gráfico, pode-se observar que o AE que possui melhor desempenho é o AENG. Nos casos acima de 500 e 1000 nós o AENG possui desempenho 10 vezes melhor que o AGCE que trabalha com Conjunto de Arestas. 
+
+
+
+

@@ -1,0 +1,391 @@
+\chapter{Resultados Experimentais}
+\label{cap:result}
+
+Este capítulo expõe os resultados obtidos pelo algoritmo durante suas fases de desenvolvimento. A Seção~\ref{sec:jan_independente} trata da primeira versão, avaliando apenas uma janela de amostragem. Na Seção~\ref{sec:tempo_real} é dado continuidade ao processo, e a avaliação passa a atuar com janelas deslizantes, conforme o tempo passa os dados de entrada são atualizados e o AG reinicia a cada nova janela. A Seção~\ref{sec:regularizacao_result} apresenta os resultados da regularização evitando valores discrepantes durante o processamento. Na Seção~\ref{sec:avaliacao_multiobjetiva} o algoritmo passa a considerar as três fases do sistema retornando apenas um valor de frequência. A Seção~ref{sec:tve} mostra resultados para estimação usando os mesmo algoritmos utilizados na estimação de frequência. A Seção~\ref{sec:consideracoes_resultados} apresenta considerações sobre os resultados obtidos listando as principais idéias utilizadas durante o projeto.
+
+\section{Avaliação de janela independente}
+\label{sec:jan_independente}
+
+A primeira versão do AG tratava apenas uma janela do sinal, terminando a execução ao fim dessa janela. Os experimentos são baseados em uma forma de onda senoidal com uma frequência fundamental de 60 Hz. Todos os casos foram gerados observando-se os intervalos da Tabela~\ref{tab:intervalo_teste}, em cada caso um parâmetro era variável e os outros dois permaneciam fixos. 
+
+\begin{table}%
+\center
+\caption{Parâmetros testados.}
+\begin{tabular}{lll}
+\hline
+Parâmetro & Valores & Intervalos \\
+\hline
+\hline
+Amplitude $(V_m)$ & $[2.5 V, 12,5 V]$ & $2.5 V$ \\
+Frequência $(f)$ & $[58.0 Hz, 62.0 Hz]$ & $0.5 Hz$ \\
+Fase $(\phi)$ & $[0, 360]$ & $30^o$ \\
+\hline
+\end{tabular}
+\label{tab:intervalo_teste}
+\end{table}
+
+
+Erros relativos acima de 1\% na estimação da frequência, não são desejados para a proteção de unidades geradoras em sistemas elétricos de potência. Portanto, as estimações obtidas frente a este conjunto de teste caracterizado, estão adequadas à necessidade do problema delineado.
+
+De um modo geral o AG converge primeiro para os valores de amplitude e ângulo de fase, levando mais tempo para convergir para o valor correto de frequência. Isso ocorre devido a relação não linear entre frequência e tempo no argumento do seno no modelo da componente fundamental do sinal elétrico. Dos três parâmetros (A, $f$ e $\phi$) a frequência é o mais difícil de estimar. O produto frequência$X$tempo fica ainda suscetível a precisão de $t$ gerando dificuldade adicional na estimativa de frequência.
+
+Assim os testes focam na avaliação da qualidade da estimativa da frequência. Além disso, em geral não se tem o valor exato da fase no ponto de medição do sinal, inviabilizando uma adequada avaliação do modelo da componente fundamental ajustado por meio de comparações com valores de fase. 
+
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{figuras/populacao_0_20_geracao.png}%
+\caption{População do AG: (a) Geração 1 (b) Geração 20.}%
+\label{fig:populacao_0_20_geracao}%
+\end{figure}
+
+A Figura~\ref{fig:populacao_0_20_geracao} apresenta a disposição dos indivíduos em dois instantes diferentes: na primeira geração, e em seguida na vigésima geração, a seta indica o melhor indivíduo no momento. É possível perceber que os valores de amplitude e ângulo de fase já estão definidos, e resta ao algoritmo buscar no espaço relativo a frequência, a linha formada pelos indivíduos na Figura~\ref{fig:populacao_0_20_geracao} (b).
+
+A frequência se mostrou o parâmetro mais vulnerável às perturbações no sinal, apresentando mínimos locais e sendo influenciada por erros na estimação dos outros parâmetros. Ao longo do desenvolvimento foram acrescentadas técnicas para tornar a frequência mais resistente e menos volúvel às perturbações.
+
+\subsection{Resultados em \textit{software}}
+\label{sec:result_c}
+
+Em um primeiro momento, o algoritmo foi executado em \textit{software} para permitir um ajuste mais prático dos parâmetros e validação dos experimentos. Os resultados desta seção são referentes a essa execução.
+
+A Figura~\ref{fig:var_ampl_c} mostra os erros percentuais para a estimação dos três parâmetros mediante a variação da amplitude. O AG obteve sucesso na estimação da frequência e do ângulo de fase, alcançando erros relativos menores que 0,1\%. Já para a estimação da amplitude, o algoritmo apresentou um desempenho satisfatório, em que o erro relativo encontrado está em torno de 0,3\%.
+
+\begin{figure}%
+\center
+\includegraphics[width=.86\columnwidth]{./figuras/variacao_amplitude.png}%
+\caption{Variação da amplitude simulada.}%
+\label{fig:var_ampl_c}%
+\end{figure}
+
+\begin{figure}%
+\center
+\includegraphics[width=.86\columnwidth]{./figuras/variacao_frequencia.png}%
+\caption{Variação da frequência simulada.}%
+\label{fig:var_freq_c}%
+\end{figure}
+
+\begin{figure}%
+\center
+\includegraphics[width=.86\columnwidth]{./figuras/variacao_fase.png}%
+\caption{Variação do ângulo de fase simulada.}%
+\label{fig:var_fase_c}%
+\end{figure}
+
+Na Figura~\ref{fig:var_freq_c} são exibidos a variação da frequência e os respectivos erros percentuais de estimação para os parâmetros em análise. Para todos os parâmetros, a estimação fornece erros relativos menores que 0,03\%. 
+
+A Figura~\ref{fig:var_fase_c} mostra o comportamento dos erros percentuais mediante a variação do ângulo de fase. Os erros relativos obtidos são, em geral, maiores para esse conjunto de testes. O erro máximo na estimação do ângulo de fase encontrado foi para o caso de 30º, nele o erro relativo foi de aproximadamente 0,88\%.
+
+Os bons resultados desta análise mostraram a eficiência do método, o que permitiu ajustar o algoritmo para ser executado no FPGA. Evitou-se o uso operações complexas, e a utilização de memórias para cálculo do seno mostrou-se satisfatória. 
+
+\subsection{Resultados em \textit{hardware}}
+\label{sec:result_vhdl}
+	
+\begin{figure}%
+\center
+\includegraphics[width=.81\columnwidth]{./figuras/variacao_amplitude_fpga.png}%
+\caption{Variação da amplitude em VHDL.}%
+\label{fig:var_ampl_fpga}%
+\end{figure}
+
+\begin{figure}%
+\center
+\includegraphics[width=.81\columnwidth]{./figuras/variacao_frequencia_fpga.png}%
+\caption{Variação da frequência em VHDL.}%
+\label{fig:var_freq_fpga}%
+\end{figure}
+
+\begin{figure}%
+\center
+\includegraphics[width=.81\columnwidth]{./figuras/variacao_fase_fpga.png}%
+\caption{Variação do ângulo de fase em VHDL.}%
+\label{fig:var_fase_fpga}%
+\end{figure}
+
+
+Esta etapa tratou do desenvolvimento do algoritmo proposto na linguagem VHDL. Os resultados desta etapa, são obtidos a partir do FPGA, utilizando cerca de 1 ms de tempo de processamento para fornecer a frequência, amplitude e ângulo de fase de um dado sinal.  
+
+O comportamento da estimação da frequência de um dado sinal, pode ser visualizado na Figura~\ref{fig:var_ampl_fpga}. Como se percebe, o ângulo de fase continua imune à variação da amplitude, com erro nulo na sua estimação. A frequência, por sua vez, mostra-se adequada frente tal variação, o que é denotado por um erro relativo máximo em torno de 0,18 \%. Já a amplitude demonstra uma variação brusca entre para 12,5 V, devido a falha na representação de valores extremos do intervalo, com erro relativo percentual em 0,32 \%.
+
+Diante do principal objetivo do relé, a estimação com precisão da frequência, na Figura~\ref{fig:var_freq_fpga} tem-se que essa função ainda não foi totalmente satisfeita uma vez que os erros relativos percentuais na faixa de 0,30 \% são conseguidos mediante a variação da mesma. O ângulo de fase não sofre interferência na sua estimação. Apesar da estimação da amplitude apresentar um valor um pouco acima do erro máximo almejado, 1 \% para os três parâmetros em análise, constata-se sua boa estimação frente à variação da frequência. 
+
+Quanto à estimação dos três parâmetros mediante a variação do ângulo de fase, a Figura~\ref{fig:var_fase_fpga} mostra que, em alguns casos, seus erros relativos ultrapassaram o valor desejado, 1 \%, atingindo um percentual em torno de 1,15 \%. Para as demais variações, houve um aumento generalizado dos erros, contudo, permanecendo abaixo do 1 \% estabelecido como limite base. Portanto, existe influência da variação do ângulo de fase na estimação do próprio ângulo, bem como da frequência e da amplitude puderam ser observadas. 
+
+\section{Avaliação em tempo real}
+\label{sec:tempo_real}
+
+Nesta versão, o relé no FPGA apresenta novos dados a cada 1,3 ms, para obtê-los foi utilizada a interface serial e escrito um programa para leitura dos dados. Os dados obtidos foram comparados com os calculados pelo AG em \textit{software} utilizando os mesmos parâmetros e operadores utilizados no FPGA.
+
+\begin{figure}%
+\center
+\includegraphics[width=.80\columnwidth]{./figuras/comp_c_vhdl.png}%
+\caption{AG Software x AG Hardware convergindo para o valor real.}%
+\label{fig:comp_c_vhdl}%
+\end{figure}
+
+
+A Figura~\ref{fig:comp_c_vhdl} faz uma comparação entre a frequência do sinal original gerado pelo programa ATP (\textit{Alternative Transients Program})\cite{Leuven1987}, a frequência estimada pelo \textit{software} simulador e a frequência calculada diretamente no FPGA, em ambos os casos o relé necessita receber os primeiros sinais para poder formar uma janela e estimar o valor corretamente, no entanto mesmo quando o relé ainda está  estabilizando ambos os resultados, do FPGA e do simulador, apresentam comportamento parecido. Após ter lido cerca de meio ciclo de onda o FPGA já estabiliza e começa a apresentar resultados com menos de 1\% de erro, poucas amostras depois o simulador também estabiliza e também começa a apresentar erros menores que 1\%. 
+
+As figuras~\ref{fig:amostra_8_pontos} a ~\ref{fig:frequencia_modificada} mostram gráficos de um sinal elétrico  de 13 segundos com variação brusca de frequência e amplitude do sinal nos instantes 2 e 6 segundos devido à mudança de carga no sistema. O sinal usado nos teste foi a fornecido pelo Laboratório de Sistemas de Energia Elétrica do Departamento de Engenharia Elétrica da EESC/USP.  Foram testadas versões do AG com diferentes configurações. As mudanças ocorridas são descritas conforme são mostrados os gráficos.
+
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{./figuras/amostra_8pontos.png}%
+\caption{Janela com 8 amostras de tempo.}%
+\label{fig:amostra_8_pontos}%
+\end{figure}
+
+A Figura~\ref{fig:amostra_8_pontos} mostra os resultados para relé com janelas de 8 amostras, aproximadamente meio-ciclo de 60 hertz, no item (a) o AG possui 30 indivíduos por geração calculando 1550 gerações por janela de tempo de 1,3 milissegundos. Os resultados em (b), (c) e (d) são variações no número de indivíduos por geração o que implica num menor número de gerações no mesmo intervalo de tempo. Pode se notar pelos gráficos que aumentando o número de indivíduos o número de pontos fora da curva diminui, visto que o espaço de busca atingido em cada geração é bem maior, torna-se difícil para o AG convergir para um mínimo local.
+
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{./figuras/amostra_15pontos.png}%
+\caption{Janela com 15 amostras de tempo.}%
+\label{fig:amostra_15_pontos}%
+\end{figure}
+
+
+A Figura~\ref{fig:amostra_15_pontos} mostra os valores calculados em um relé que avalia um ciclo completo de onda, da mesma forma dos gráficos da Figura~\ref{fig:amostra_8_pontos} foram feitas simulações com diferentes números de indivíduos por geração. Apesar da melhora na precisão do cálculo da frequência, ainda ocorrem muitos erros de máximo local conforme o AG avalia o sinal.
+
+\clearpage
+
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{./figuras/amostra_8pontos_memo.png}%
+\caption{Janela com 8 amostras de tempo e memória do resultado anterior.}%
+\label{fig:amostra_8_pontos_memo}%
+\end{figure}
+
+
+Na Figura~\ref{fig:amostra_8_pontos_memo} é feita uma pequena alteração no AG, ao invés de a cada nova janela calcular novamente os valores de frequência, amplitude e ângulo de fase, o AG utiliza os valores calculados na janela anterior como chute inicial da nova janela, assim como não ocorrem muitas variações bruscas de frequência e amplitude, e o ângulo de fase varia de forma quase constante de janela em janela, o chute inicial é bastante preciso. Com essa alteração o número de indivíduos por geração passou a ser menos significativo uma vez que o número de soluções fora da faixa esperada diminuiu consideravelmente. O mesmo vale para os gráficos da Figura~\ref{fig:amostra_15_pontos_memo}  em relação aos gráficos da Figura~\ref{fig:amostra_15_pontos} .
+
+\clearpage
+
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{./figuras/amostra_15pontos_memo.png}%
+\caption{Janela com 15 amostras de tempo e memória do resultado anterior.}%
+\label{fig:amostra_15_pontos_memo}%
+\end{figure}
+
+Na Figura~\ref{fig:amplitude_modificada}, foi modificada a faixa de amplitude aceita pelo AG, que antes era de [0.2:1.0), passou para [0.75:1.0). A mudança ocorreu para aumentar a precisão da amplitude e também para facilitar os cálculos, anteriormente salvos em uma tabela, uma vez que o intervalo de 0.8 não é nem múltiplo nem submúltiplo de dois, o que dificultava a conversão entre a escala da amplitude e a escala do sinal, seguindo a Equação~\ref{eq:func_ampl_seno}. Desse modo o novo intervalo possui variação de 0.25, sendo submúltiplo de dois facilitou a multiplicação e diminuiu o erro de arredondamento. Esta versão já apresenta resultados com mais rapidez do que relés comuns vendidos comercialmente.
+
+
+\clearpage
+
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{./figuras/amplitude_modificada.png}%
+\caption{Modificação na representação da amplitude.}%
+\label{fig:amplitude_modificada}%
+\end{figure}
+
+\begin{figure}[ht!]%
+\center
+\includegraphics[width=\columnwidth]{./figuras/frequencia_modificada.png}%
+\caption{Modificação na representação da frequência.}%
+\label{fig:frequencia_modificada}%
+\end{figure}
+
+Na última versão, Figura~\ref{fig:frequencia_modificada}, foram feitas alterações na forma como é representada a frequência, ao invés de usar uma escala de 0 a 255 como foi feita nas outras simulações a frequência é representada diretamente como o ângulo gerado por numa escala de 24 \textit{bits}. Assim os diferentes ângulos calculados conforme os instantes de tempo são submúltiplos do valor armazenado como frequência, conforme explicado na Seção~\ref{sec:func_objetivo} na Equação~\ref{eq:func_freq}, isso evita perda de desempenho uma vez que antes para todo indivíduo gerado era necessário fazer multiplicações e somas para transformar a frequência em ângulo. Do modo como foi programado, calcula-se o ângulo diretamente que é convertido para o valor de frequência somente ao final do processamento de uma janela. 
+
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{./figuras/ag_rele_real.png}%
+\caption{Comparação entre o AG e um relé comercial.}%
+\label{fig:ag_rele_real}%
+\end{figure}
+
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{./figuras/ag_rele_real_ampliado.png}%
+\caption{Comparação entre o AG e um relé comercial ampliada.}%
+\label{fig:ag_rele_real_ampliado}%
+\end{figure}
+
+Nessa versão, a função objetivo já é a descrita na Seção \ref{sec:func_objetivo}, o ângulo de fase passou a ter precisão de 12 \textit{bits} enquanto a amplitude continuou com 10 e com intervalo modificado. A frequência passou a ter 24 \textit{bits} de precisão, porém uma parte considerável não era usada na prática pois a faixa de 55 a 65 Hz fica em um espaço menor dentro dos 24 \textit{bits}. Assim, a última versão em hardware utilizava essa configuração e analisava uma janela com 15 pontos. Nas Figuras~\ref{fig:ag_rele_real} e ~\ref{fig:ag_rele_real_ampliado} seguem os resultados para a versão de 15 pontos.
+
+A linha verde representa o valor real da frequência, a linha vermelha são os pontos calculados pelo AG e a linha azul é a frequência estimada por um relé comercial utilizando Transformada Discreta de Fourier. Na Figura~\ref{fig:ag_rele_real}, a diferença entre a frequência estimada pelo AG e a estimada pelo relé comercial não apresentam grande diferença em relação ao valor real dado pelo ATP. Num primeiro momento em que não há variação de frequência, nenhum apresenta dificuldades em sua estimação, porém aos dois segundos, quando ocorre a primeira variação de carga no sistema com queda brusca na amplitude, o AG apresenta uma variação brusca e em seguida volta a estimar corretamente a frequência enquanto o relé 81 não apresenta erro no momento da variação de carga porém começa a apresentar dificuldade em acompanhar a variação de frequência enquanto ela se estabiliza junto com a amplitude. Isso acontece enquanto a onda varia, e aos seis segundos quando há outra variação brusca de carga no sistema, o mesmo ocorre, com um pico gerado pelo AG que logo estabiliza e o relé 81 que passa a apresentar um atraso significativo em relação ao valor do ATP. A Figura~\ref{fig:ag_rele_real_ampliado} apresenta o mesmo resultado da Figura~\ref{fig:ag_rele_real} porém com modificação na escala do gráfico para dar uma melhor visão de como é o atraso do Relé 81 em comparação com o ATP e o AG.
+
+
+\clearpage
+
+\section{Efeito da Regularização}
+\label{sec:regularizacao_result}
+
+O relé ainda apresenta picos na estimação de frequência no instante de falha, o método de regularização foi usado no FPGA para suavizar essas falhas pontuais. Foram feitos testes para constante de inércia de rotação, $H$, com valores 3, 6, 12 e 24 segundos, substituindo na Equação \ref{eq:delta_f} se obtém respectivamente um $\Delta f$ máximo entre janelas de $1,3.10^{-2}$, $6,5.10^{-3}$, $3,25.10^{-3}$ e $1,625.10^{-3}$. 
+
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{figuras/sinal_regularizado.png}%
+\caption{Sinal regularizado.}%
+\label{fig:sinal_regularizado}%
+\end{figure}
+
+A regularização se mostrou eficaz em reduzir os picos e tornar o sinal mais suave, isto é com menores variações bruscas dentro da faixa de 0,1 \% de erro. Porém resultados com constante de inércia maior, Figura\ref{fig:sinal_regularizado} (c) e (d), começaram a apresentar atraso, embora menor que o relé comercial ainda significativo. 
+
+Em uma nova abordagem, utilizando diferentes amostras de sinal com 16 \textit{bits} de precisão, foi possível obter valores mais suaves com menos atraso para $H = 6$. Dos quatro casos testados, três apresentaram resultados muito bons, Figura~\ref{fig:casos_16bits} (a), (c) e (d). A exceção foi o Caso B em que ocorre uma falha grave, uma das componentes do Sistema Trifásico cai totalmente, enquanto as outras duas apresentam deformação fugindo do padrão senoidal.
+
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{figuras/casos_16bits.png}%
+\caption{Sinal regularizado para amostras de 16 \textit{bits}.}%
+\label{fig:casos_16bits}%
+\end{figure}
+
+\section{Contribuição de Modelos dos Multiobjetivos}
+\label{sec:avaliacao_multiobjetiva}
+
+O resultado obtido no Caso B, Figura \ref{fig:casos_16bits} (b), apesar de satisfatório, é obtido apenas para uma das componentes do sistema trifásico, quando exibidas as outras componentes o resultado é o da Figura~\ref{fig:dadosBr3} (b), nele as três fases divergem quanto à frequência, a partir de uma queda de tensão no instante 2$s$, ao contrário dos Casos A, C e D, em que mesmo com variações na tensão a estimação de frequência se manteve dentro da faixa de segurança para todos os casos.
+
+\begin{figure}%
+\center
+%\includegraphics[width=.60\columnwidth]{figuras/dadosBr3.png}%
+\includegraphics[width=\columnwidth]{figuras/dados_trifase/multicasos.png}%
+\caption{Resultado para o sistema trifásico.}%
+\label{fig:dadosBr3}%
+\end{figure}
+
+Até então, o sistema de avaliação para cada fase era independente, cada sinal sendo processado por um AG separado sem considerar os resultados das fases adjancentes. Apesar de mostrar bons resultados para casos individuais, esta abordagem é mais sujeita a erros, nos casos em que uma fase sofre queda brusca de tensão. Nas próximas seções são mostrados resultados para versões multiobjetivas do algoritmo. O Caso B é usado como exemplo pois foi o que apresentou maior variação nos resultados, o que dificulta ao relé verificar qual fase apresenta o melhor resultado a ser usado.
+
+\begin{figure}%
+	\center
+	\includegraphics[width=\columnwidth]{figuras/oraculo/oraculo.png}%
+	\caption{Caso B: Resultado hipotético para o sistema trifásico utilizando oráculo.}%
+	\label{fig:dadosB_oraculo}%
+\end{figure}
+
+A Figura~\ref{fig:dadosB_oraculo} considera um modelo hipotético, em que o Relé consegue adivinhar qual fase apresenta a melhor estimação de frequência. O Caso B é usado como exemplo pois foi o que apresentou maior variação nos resultados, dificultando a escolha de qual fase apresenta o melhor resultado a ser usado. 
+
+Considerando um 'oráculo' para adivinhar qual o melhor resultado, teríamos um resultado muito próximo a curva da frequência original, praticamente sem atraso perceptível, como mostrado na Figura~\ref{fig:dadosB_oraculo} (a). Diminuindo a taxa de acerto do AG Oráculo, Figura~\ref{fig:dadosB_oraculo} (b), (c) e (d), o resultado vai se degradando, apresentando maiores variações na estimação e atraso em relação ao valor real. Estes resultados, com Relé acertando entre 50\% a 100\%, servem de comparação para as versões multiobjetivas a seguir.
+
+\subsection{Heurística de Troca das Fases}
+\label{sec:heuristica_troca_fase}
+
+A princípio, investiga-se os efeitos de uma heurística simples que considera as informações da três fases do sinal, e escolhe a solução que apresenta menor erro, dado pela função objetivo. Este resultado, Figura~\ref{fig:dadosB_multipopulacao_simples}, é usado para comparar com resultados das heurísticas apresentadas a seguir.
+
+Tratando cada fase como uma população diferente e ao final do processamento selecionando a população com melhor indivíduo não apresentou bom resultado, uma vez que a queda na amplitude em uma fase minimizou o erro na mesma em comparação com as demais fases. Com a amplitude em zero, o valor da frequência ficou a deriva sem convergir para nenhum valor próximo à curva original.
+
+\begin{figure}%
+\center
+%\includegraphics[width=.60\columnwidth]{figuras/dadosB_multipopulacao_simples.png}%
+\includegraphics[width=\columnwidth]{figuras/dados_melhor_3/multicasos.png}%
+\caption{AG Multipopulacional simples.}%
+\label{fig:dadosB_multipopulacao_simples}%
+\end{figure}
+
+Para contrabalançar o peso da amplitude, a mesma foi usada na comparação de aptidão entre indivíduos de diferentes populações. O que adicionou processamento ao operador de torneio e de elitismo aplicado logo em seguida a função de avaliação. O resultado foi relativamente bom, visto que partindo de três estimações diferentes, foi possível obter um resultado mais próximo do valor original gerado pelo ATP, Figura \ref{fig:dadosBampl}.
+
+\begin{figure}%
+\center
+%\includegraphics[width=.60\columnwidth]{figuras/dadosBampl.png}%
+\includegraphics[width=\columnwidth]{figuras/dados_melhor_3_ampl/multicasos.png}%
+\caption{AG Multipopulacional com amplitude ponderada.}%
+\label{fig:dadosBampl}%
+\end{figure}
+
+\subsection{AG Multiobjetivo por Função Agregação}
+\label{sec:ag_foc}
+
+Nesta versão, segundo o método apresentado na Seção~\ref{sec:mo_solucoes}  e detalhado Seção~\ref{sec:func_objetivo_composta}, as três componentes do sinal são avaliadas de modo a gerar apenas um resultado referente a um único indivíduo. Isto tornou a função objetivo mais complexa, e o custo de mudar um único parâmetro torna-se maior visto que ele afeta menos a função objetivo composta do que afetaria a função avaliando cada onda separadamente. Assim, essa versão apresenta uma convergência mais lenta do que a versão de multipopulações, o que não chega a ser um problema na prática, dado que de modo geral o AG converge para o ótimo em tempo inferior ao limite de 1,3 ms (Tabela~\ref{tab:req_minimo}).
+
+\begin{figure}%
+\center
+%\includegraphics[width=.60\columnwidth]{figuras/dadosBcompostaH12.png}% 
+\includegraphics[width=\columnwidth]{figuras/dados_agregacao/multicasos.png}% 
+\caption{AG com função objetivo composta.}%
+\label{fig:func_objetivo_composta}%
+\end{figure}
+
+A vantagem desse método é que não é necessário usar a amplitude como peso para anular o efeito de amplitude baixa na função objetivo. Visto que é gerada uma única solução não é necessário considerar qual é a mais vantajosa, o que evita a multiplicação por amplitude nas etapas de comparação.
+
+Dos casos de 16 \textit{bits} apresentados na Figura~\ref{fig:casos_16bits}, o Caso B foi o que apresentou maior dificuldade, devido tanto a queda completa em uma das fases do sinal, quanto à deformação ocorrida nas fases que sobraram. Apesar de tudo o resultado apresentado na Figura~\ref{fig:func_objetivo_composta} está dentro da faixa de erro tolerável, sem adicionar complexidade extra à função objetivo, apenas adicionando operadores de soma.
+
+\subsection{AEMT para Relé de Frequência}
+\label{sec:metodo_aemt}
+
+O método AEMT, Seção~\ref{sec:aemt} e Seção~\ref{sec:multiobjetivo_tabelas}, apresentou bons resultados conforme mostra a Figura~\ref{fig:func_aemt}, para os Casos A, C e D, o relé estimou com precisão a frequência real e no Caso B ele se manteve próximo ao valor real do sinal, apesar de ocorrerem vários picos conforme a execução do algoritmo recebe dados do sinal.
+
+\begin{figure}%
+\center
+%\includegraphics[width=.60\columnwidth]{figuras/dadosB-aemt.png}% 
+\includegraphics[width=\columnwidth]{figuras/dados_aemt/multicasos.png}% 
+\caption{AG com multiplas tabelas seguindo o modelo AEMT.}%
+\label{fig:func_aemt}%
+\end{figure}
+
+\begin{figure}%
+\center
+%\includegraphics[width=.60\columnwidth]{figuras/dadosB-aemt_ampl.png}% 
+\includegraphics[width=\columnwidth]{figuras/dados_aemt_ampl/multicasos.png}% 
+\caption{AEMT com amplitude ponderada.}%
+\label{fig:func_aemt_ampl}%
+\end{figure}
+
+Adaptando a avaliação do AEMT, para considerar também a amplitude, da mesma forma mostrada na Seção~\ref{sec:heuristica_troca_fase}, o relé manteve sua estimação bem próxima ao valor real, com menos picos que os apresentados na Figura~\ref{fig:func_aemt}, a Figura~\ref{fig:func_aemt_ampl} foi o melhor resultado obtido até então.
+
+\section{TVE usando o AEMT}
+\label{sec:tve}
+
+Para avaliação da estimação de amplitude e fase, foi utilizado o TVE, conforme descrito na Seção~\ref{sec:medicao_amplitude_fase}. Para os testes, foram utilizados dois sinais em que ocorrem variação brusca de parâmetro e logo em seguida o sinal retorna a normalidade. Em ambos os testes a frequência do sinal era de 60Hz com 16 amostras por ciclo, totalizando uma frequência de amostragem de 960Hz.
+
+A Tabela~\ref{tab:tempo_recuperacao} apresenta o tempo que cada algoritmo levou para convergir após uma variação de parâmetro. O tempo apresentado é contado do instante em que ocorreu a variação até o momento em que o TVE se estabiliza novamente com valor menor que 0,2\%.
+
+\begin{table}%
+\caption{Tempo de recuperação dos algoritmos}
+\center
+\begin{tabular}{lccr}
+\hline
+Variação & \multicolumn{3}{c}{Tempo de Recuperação (s)} \\
+ & DFT & AG & AEMT \\
+\hline
+\hline
+Fase      & $0.111979$ & $0.026562$ & $0.017708$ \\
+Amplitude & $0.043229$ & $0.015104$ & $0.012500$\\
+Frequência [5] & $$	& $$ & $$ \\
+Frequência [10] & $$ & $$ & $$ \\
+Frequência [20] & $$ & $$ & $$ \\
+Frequência sem regularização & $$ & $$ & $$ \\
+\hline
+\end{tabular}
+\label{tab:tempo_recuperacao}
+\end{table}
+
+
+Os gráficos das Figuras~\ref{fig:func_tve_fase}, \ref{fig:func_tve_ampl} e \ref{fig:func_tve_freq} foram cálculados usando casos de variação de fase, amplitude e frequência do sinal, com os mesmos parâmetros obtidos usando a DFT, no AG monoobjetivo com regularização e no AEMT com amplitude ponderada. 
+
+A Figura~\ref{fig:func_tve_fase} apresenta o erro de estimação no caso de uma variação de fase. No instante $t = 0.0s$, o sinal apresenta mudança de fase em meio ciclo. Simultaneamente os três estimadores perdem a qualidade da estimação e o TVE sobe para acima de $5\%$. Antes disso, praticamente não havia erro na estimação, apenas com pequenas variações do AG tradicional. Logo após um ciclo de $60 Hz$ ser completo, tanto o AG quanto o AEMT já estimam corretamente a nova fase do sinal. A DFT por sua vez só se estabiliza após um décimo de segundo.
+
+\begin{figure}%
+\center
+\includegraphics[width=.8\columnwidth]{figuras/tve/variacao_fase.png}% 
+\caption{TVE para variação de fase.}%
+\label{fig:func_tve_fase}%
+\end{figure}
+
+De igual modo, na Figura~\ref{fig:func_tve_ampl} ocorre um queda de 10\% na amplitude do sinal. Neste caso, os três estimadores apresentam TVE maior que 5\%. Após a variação, a DFT leva um tempo maior para se adaptar, enquanto as versões do AG e AEMT voltam a convergir praticamente ao mesmo tempo, assim que se completa um ciclo de onda após a queda de amplitude.
+
+\begin{figure}%
+\center
+\includegraphics[width=.8\columnwidth]{figuras/tve/variacao_ampl.png}% 
+\caption{TVE para variação de amplitude.}%
+\label{fig:func_tve_ampl}%
+\end{figure}
+
+Para a variação de frequência, Figura~\ref{fig:func_tve_freq}, o  AEMT apresentou dificuldade devido à regularização que impede variação brusca de frequência. Uma vez que o sinal utilizado foi criado com um simulador simples, que permite variações irreais, o método proposto levou maior tempo para convergir à frequência ideal.
+
+\begin{figure}%
+\center
+\includegraphics[width=\columnwidth]{figuras/tve/frequencia_multicasos.png}% 
+\caption{TVE para variação de frequência.}%
+\label{fig:func_tve_freq}%
+\end{figure}
+
+Porém o AG com regularização apresentou atraso menor que o AEMT. Para investigar esse caso foram testadas diferentes versões do AEMT, variando o número de indivíduos na população, visto que por definição o AG possui mais indivíduos, 50 no AG contra 5 no AEMT. A Figura~\ref{fig:func_tve_freq} mostra o resultado para 5, 10 e 20 indivíduos na população do AEMT, além de uma versão sem regularização usada como comparação. 
+
+\section{Considerações}
+\label{sec:consideracoes_resultados}
+
+Ao longo desse capítulo foi mostrada a evolução do método proposto. Começando com a comparação do método em software com o resultado no FPGA, a obtenção de resultados repletos de máximos locais e margem de erro considerável. São apresentadas diversas idéias para resolver cada problema em particular, desde aumentar o número de indivíduos por população, mudar a representação e precisão dos dados, utilizar o resultado anterior como ponto de partida da nova janela, a inserção do cálculo da inércia de rotação da turbina, até o uso de funções compostas das três fases do sistema em modelagens multiobjetivas.
+
+A modelagem multiobjetiva, com enfase no AEMT, considerando as três fases simultaneamente, se mostrou mais robusta do que o modelo original, usando conversão para sinal monofásico. Pode ser concluir que a adição de fases é benéfica ao processo de estimação. Partindo desse ponto é possível utilizar informações vindas de outros pontos da rede para aprimorar o Relé, com o sistema se comunicando através de uma Rede Elétrica Inteligente. Com a informação de onda de diferentes lugares, é possível para o AEMT estimar a frequência com um maior número de tabelas, quatro para cada ponto de medição, além de combinações entre as diferentes tabelas. Com isso, espera-se resultados mais abrangentes, dando idéia do funcionamento do Relé para toda uma rede ao invés de focado em um único local. Tratando o sinal de diversos pontos diferentes teríamos um relé inteligente no conceito de \textit{Smart Power Grids} \cite{Meliopoulos2011}.
+
+O progresso é nítido quando comparado a um relé comercial, que não necessariamente se propõe a apresentar a solução instantaneamente, mas dependendo do problema em questão, necessitando de um tratamento simultâneo da mudança de frequência, o relé desenvolvido utilizando AG em FPGA apresentou um atraso muito menor nos instantes em que a frequência do sistema apresentava mudanças bruscas. O Capítulo~\ref{cap:consideracoes} apresenta as considerações finais sobre o projeto, os exitos alcançados além de artigos publicados.

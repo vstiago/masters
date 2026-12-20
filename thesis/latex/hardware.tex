@@ -1,0 +1,146 @@
+\chapter{Arquitetura de Hardware}
+\label{cap:hardware}
+
+
+O sistema foi implementado em uma placa DE2-70 conectado à um computador através de uma interface JTAG UART USB. O PC alimenta a placa com sementes aleatórias e aguarda os resultados. As sementes aleatórias definem o estado inicial do
+Pseudogeradores de números aleatórios utilizado pelo algoritmo. Para gerar os números aleatórios e os nós $p$ e $a$, foi o utilizado o gerador LFSR de 32 bits com polinômio escolhido para período máximo.
+
+O PC foi escolhido para alimentá-los pois possui muitas fontes aleatórias disponíveis no seu sistema operacional para gerar
+números aleatórios, como os movimentos do mouse, teclado e pacotes de rede, enquanto o FPGA não tem qualquer fonte para gerar estas sementes iniciais.
+
+A arquitetura é constituída por um processador NIOSII conectado através de um barramento Avalon para um dos controladores de memória e um $worker$ NDEWG, esse controla uma série de $NDEWGWorkers$ e está conectado à três controladores de memória.
+
+Para um grafo com 512 nós e uma matriz representando todos as possíveis ligações entre os nós ocupa 1 MB de memória (através de um byte por valor de peso), não podem ser enquadrados nos blocos internos de RAM das FPGA's, por não deixar espaço para os Blocos necessários pelo resto da arquitetura. A solução é usar a memória RAM externa.
+
+Todos os três blocos de RAM externa disponível no DE2-70 (as duas SDRAMs eo SSRAM) para reduzir memória de contenção de acesso. Aquelas RAMs, que chamamos matriz de RAMs, conter o peso da matriz do grafo. Cada um dos lhes está associada com um grupo de $workers$.
+
+O processador NIOSII necessita apenas ser conectado a um dos controladores de memória, pois o controlador NDEWG é responsável por espelhar a matriz de pesos do grafo. O controlador NDEWG copia a matriz para as outras matriz de RAM. 
+
+Um trabalhador NDEWG é constituído por dois Bloco RAMs, cuja finalidade é manter os dados $NDEWG$ matrizes que representam duas árvores, uma \textit{Finite State Machine} (FSM) e gerador de números aleatórios. 
+
+%que corta um escolhido aleatoriamente subárvore da primeira árvore e insere-o na segunda árvore, avaliar se a mutação é vantajosa.
+
+
+Quando em funcionamento, em primeiro lugar, o processador NIOSII receberá um número aleatório de klsementes a partir do PC. A primeira semente aleatória é usada para alimentar um número aleatório baseado no software gerador, e os outros são usados para alimentar o $NDEWG$ $workers$ baseado em $hardware$ geradores de números aleatórios.
+
+O $software$ executado no processador NIOSII gera uma matriz de pesos aleatoriamente, representando o grafo que será usado para testar e avaliar o desempenho do sistema, e chama o controlador NDEWG replicar essa matriz para todas as RAMs matriz. Além disso, o software gera um primeiro da floresta usando um algoritmo de Kruskal modificados. Esta floresta inicial será a melhor se for uma floresta geradora mínima. No entanto, o problema é NP-difícil tarefa de gerar o mínimo abrangendo floresta com restrição de grau.
+
+
+Desta forma, proceder à escolha de pares aleatórios de árvores da floresta e enviá-los para o controlador NDEWG, que replica o par de árvores a todos os $workers$ NDEWG. Os $workers$, por sua vez, executa um número de iterações do algoritmo implementado em sua FSM e sinalizar o auditor, quando a operação é feita. O Controlador escolhe o melhor par resultante de árvores e envia de volta para
+o processador NIOSII, que irá substituir as árvores originais contidos na floresta.
+
+
+Após um certo número de iterações, o NIOSII completa a processo de otimização e envia o grafo inicial gerado aleatoriamente e da floresta final para o PC para a eficiência do sistema e avaliação da eficácia.
+
+
+O Controlador é o módulo de $hardware$ principal desenvolvido para comunicar-se com o mundo externo por meio de quatro mestres de barramento Avalon ($m0$, $m1$, $m2$ e $m0_32$), e por meio de um escravo do barramento Avalon ($s_0$).
+
+Externamente ao módulo, $m0$ e $m0_32$ são conectados à memória RAM externa principal, essa é utilizada pelo NIOS II. A diferença entre
+$m0$ e $m0_32$ é que $m0$ é um barramento de 8 bits, e $m0_32$ é de 32 bits. O $m0$ é utilizado para obter pesos de arestas do grafo, os quais são representadas em 8 bits. Enquanto o $m0_32$ é utilizado para obter nós de árvores na representação nó-profundidade-peso-grau. O $m1$ e $m2$ são conectados a duas outras memórias RAM externas do kit, e também são utilizadas para acessar pesos de arestas do grafo. O $s0$ é conectado ao barramento principal do NIOSII e é utilizado para receber comandos enviados pelo software executado no NIOSII. A Figura \ref{{fig:desenho01}} ilustra a arquitetura implementada no Placa DE2-70.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.60\textwidth]{../tese/figuras/arquiteturafig1.pdf}
+\caption{Arquitetura de hardware}
+\label{fig:desenho01}
+\end{figure}
+
+Internamente, o Controlador existem alguns submódulos: um copiador de matriz ($matrixCopier$), dois copiadores de memória externa para memória BRAM ($BlockRAM$, de bloco, interna) ($treeOrigToBRAM$ e $treeDestToBRAM$), dois copiadores de memória BRAM para memória externa ($treeOrigToMem$ e $treeDestToMem$) e um certo número de $workers$ (esse número é especificado por TotalWorkers). Os copiadores são módulos bastante simples que tem função de transferir dados entre diferentes memórias.
+
+Os $workers$ são módulos que contém uma máquina de estados que implementa o operador de poda e transferência.
+
+O copiador de matriz é conectado a $m0$, $m1$ e $m2$. A função dele é, quando acionado, copiar a matriz de pesos do grafo da memória
+associada a $m0$ para as memórias associadas a $m1$ e $m2$.
+
+A entrada de cada um dos dois copiadores de memória externa para memória $BRAM$ (treeOrigToBRAM e treeDestToBRAM) é conectada a $m0_32$. 
+A saída de $treeOrigToBRAM$ é conectada a todos os $workers$ (entrando pelo $treeOrigSvr$ de cada um deles). A saída de $treeDestToBRAM$ também é conectada a todos os $workers$ (entrando pelo treeOrigSvr de cada um deles).
+
+O copiador de memória BRAM para memória externa apresenta as seguintes conexões. A entrada de $treeOrigToMem$ é conectada a um único $worker$ (saindo pelo treeOrigSvr dele), sendo esse $worker$ escolhido de acordo com o conteúdo do registrador $bestPtr$ (se $bestPtr$ for 0, será o primeiro $worker$; se for 1, o segundo; e assim por diante). A saída de $treeOrigToMem$ é conectada a $m0_32$. A entrada de $treeDestToMem$ é conectada a um único $worker$ (saindo pelo $treeDestSvr$), sendo esse $worker$ também escolhido de acordo com o conteúdo do registrador $bestPtr$. A saída de $treeDestToMem$ também é conectada a $m0_32$.
+
+Os $workers$ são divididos em 3 grupos ($wset0$, $wset1$ e $wset2$), contendo cada um aproximadamente o mesmo número de workers. Para cada um desses grupos, existe uma FIFO de posições, $posFIFO$, cuja entrada é conectada à saída de requisições de posição de matriz $(matrixCli)$ de todos os $workers$ do grupo. A saída da posFIFO do grupo $wset0$ é conectada a $m0$, a saída da posFIFO do grupo $wset1$ é conectada a $m1$, e a saída da posFIFO do grupo $wset2$ é conectada a $m2$. Cada um dos grupos tem também uma FIFO chamada $origFIFO$, que guarda a identificação de qual foi o $worker$ que inseriu a posição em $posFIFO$. A memória correspondente ao grupo ($m0$, $m1$ ou $m2$) é conectada a entrada de requisições de matriz (matrixCli) do $worker$ escolhido de acordo com o conteúdo de $origFIFO$.
+
+
+
+Essas conexões são realizadas da seguinte maneira: quando um $worker$ qualquer precisa saber qual o peso de uma aresta do grafo, é enviado uma requisição para consultar a posição correspondente da matriz; o controlador ($Controller$) verifica que um dos workers tem uma requisição, a qual é armazenada em uma FIFO de posições ($posFIFO$) e guarda o $worker$ de origem da requisição em
+$origFIFO$; depois de ir para $posFIFO$, a requisição vai para uma das memórias externas ($m0$, $m1$ ou $m2$); quando a memória externa responde, o Controller sabe qual foi o $worker$ que solicitou consultando $origFIFO$, e pode mandar essa resposta para o mesmo.
+
+\begin{figure}[ht]
+	\centering
+		\includegraphics[width=.60\textwidth]{figuras/Desenho2arq1.pdf}
+		\caption{Controlador de memória}
+	\label{fig:Desenho2arq1}
+\end{figure}
+
+
+O Controlador contém uma máquina de estados. Essa máquina de estados, quando acionada, executa cada um dos seguintes estágios:
+
+início (cmdStart): começa a contar número de ciclos decorridos no registrador perfCounter, e aciona $treeOrigToBRAM$
+
+$copyDestToBRAM$: espera $treeOrigToBRAM$ terminar e aciona $treeDestToBRAM$
+
+$startAllWorkers$: espera $treeDestToBRAM$ terminar e manda todos os $workers$ iniciarem seu trabalho
+
+$waitAllWorkers$: espera cada um dos workers terminar, em sequência, e conforme for terminando, verifica qual dos $workers$ conseguiu o menor peso total para o novo par de árvores gerado; ao final do estágio, o $worker$ que conseguiu o melhor peso terá seu identificador contido no registrador $bestPtr$
+
+$updateTreeSizes$: consulta o tamanho das novas árvores do $Worker$ identificado pelo $bestPtr$ e atualiza esses valores no Controller
+
+$copyOrigToMem$: aciona $treeOrigToMem$
+
+$copyDestToMem$: espera $treeOrigToMem$ terminar e aciona $treeDestToMem$
+
+$allFinished$: espera $copyDestToMem$ terminar e para de contar número de ciclos decorridos em $perfCounter$
+
+Por fim, o barramento $s0$ é conectado a uma FIFO chamada $cliReq$. Essa FIFO recebe os comandos enviados pelo NIOSII através do $s0$. Os
+comandos disponíveis são:
+
+$cmdMatrixCopy$: aciona o $matrixCopier$
+
+$cmdMatrixCopierIsRunning$: verifica se o matrixCopier está executando
+
+$cmdSeed$: envia uma semente aleatória (seed) para um dos workers; utilizando esse comando seguidamente, é possível enviar sementes para todos os workers
+
+$cmdSetMaxDegree$: informa a todos os $workers$ qual é o grau máximo
+(restrição de grau) desejado
+
+$cmdSetTreeOrigSize$: informa a todos os workers qual é o tamanho da
+árvore de origem, e grava também no registrador treeOrigSize
+
+$cmdSetTreeDestSize$: informa a todos os workers qual é o tamanho da árvore de destino, e grava também no registrador treeDestSize
+
+$cmdSetTreeOrigPtr$: guarda no registrador treeOrigPtr a posição na memória $m0$ na qual a árvore de origem pode ser encontrada (utilizada pelos copiadores)
+
+$cmdSetTreeDestPtr$: guarda no registrador $treeDestPtr$ a posição na memória m0 na qual a árvore de destino pode ser econtrada (utilizada pelos copiadores)
+
+$cmdStart$: inicia a máquina de estados do $Controller$
+
+$cmdIsRunning$: verifica se a máquina de estados do Controller está executando
+
+$cmdGetTreeOrigSize$: verifica qual o tamanho da árvore de origem
+
+$cmdGetTreeDestSize$: verifica qual o tamanho da árvore de destino
+
+$cmdGetBestwDiff$: verifica o quanto o peso total das árvores reduziu depois do processo
+
+$cmdGetPerfCounter$: verifica o valor de perfCounter, que contém o
+número de ciclos gasto para executar todo o algoritmo em $hardware$,
+incluindo comunicação com as memórias
+
+\begin{figure}[ht]
+	\centering
+		\includegraphics[width=.70\textwidth]{figuras/FSMControlador.pdf}
+		\caption{Máquina de estados do Controlador de memória}
+	\label{fig:FSMcont}
+\end{figure}
+
+
+
+\begin{figure}[ht]
+	\centering
+		\includegraphics[width=.70\textwidth]{figuras/Worker(2).pdf}
+		\caption{Worker NDEWG}
+	\label{fig:Desenho2arq1}
+\end{figure}
+
+
+
+

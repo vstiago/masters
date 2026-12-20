@@ -1,0 +1,102 @@
+%\thispagestyle{fancy}
+\chapter{Obtenção dos nós e Decodificação da RNP}
+\label{chap:grafos_arvores}
+
+ Para determinar os nós $p$, $r$ e $a$ da RNP, são utilizadas duas estruturas auxiliares. A primeira estrutura é a matriz $\Pi_{vx}$, nela está contida a identificação do nó, sua posição, sua árvore e sua floresta, em geral, seu funcionamento é da seguinte forma: quando um nó tem sua posição trocada por meio dos operadores 1 e 2, uma nova coluna com as posições atualizadas é inserida na matriz. A segunda estrutura é o \textit{array} $\pi$, esse array armazena para cada posição o ancestral da floresta representada naquela posição. 
+
+ A forma de selecionar os nós \textit{p}, \textit{r} , \textit{a}  é descrito no Algoritmo \ref{Alg:detnodes}.
+
+ 
+ \begin{algorithm}[h!tp]
+%\scriptsize{
+\caption{- Determinação dos nós $p$, $r$ e $a$~ \cite{Delbem2004}} \label{Alg:detnodes}
+//Seja $T$ a RNP de $T_{origem}$ (entrada)
+
+//Sejam $p$, $r$ e $a$ os nós escolhidos (saída)
+
+//Seja $i_x$ o índice do nó $x$ 
+
+(1) Escolha aleatoriamente um índice de $T$ diferente da raiz e chame esse nó de~$p$;
+
+(2) Se for o operador~2 escolha aleatoriamente um índice no intervalo de $(i_p, \ldots, i_l)$ e chame o nó da posição de~$r$;
+
+(3) Escolha aleatoriamente um vértice da lista de adjacências de $p$ no caso do operador~1 ou da lista de adjacências de $r$ no caso do operador $2$ e chame de $a$.
+
+(4) Recupere posição de $a$ utilizando a matrix $\Pi_{a}$ e o \emph{array} $\pi$. No caso de florestas com mais de uma árvore verifique se $a \not \in T$, em caso afirmativo, retorne $a$ e seu índice $i_{a}$; Para floresta com uma única árvore verifique se $i_a \not \in (i_p, \ldots i_l)$, em caso afirmativo, retorne $a$ e seu índice $i_{a}$. Caso contrário, retorne ao Passo 3.
+%}
+\end{algorithm}
+
+A localização de um nó em uma floresta \textit{F} é dado da seguinte maneira \cite{Delbem2009}: 
+ 
+Seja $F_0$ uma floresta de $G$ codificada pela RNP e $T_i$ a $i$-ésima árvore em $F_0$ e $F_j$ a $j$-ésima floresta gerada depois de $F_0$. A localização de um nó em $F_0$ utiliza uma matriz auxiliar $\Pi_{v_x}$ para cada vértice $v_x$ de $G$.
+
+Para $F_0$, $\Pi_{v_x}$ possui só uma coluna $ \Pi_{v_x} = \left[
+\begin{array}{c}
+  0 \\
+  t_0 \\
+  i_0
+\end{array}
+\right]$,
+
+onde $t_0$ é um índice da árvore que contém $v_x$ e $i_0$ é o índice correspondente a $v_x$ no \emph{array} $T_{t_0}$ que é a RNP da árvore.
+
+Suponha que uma floresta $F_{posterior}$ é obtida a partir de $F_{anterior}$, $anterior < posterior$, e que o nó $v_x$ pertence à subárvore transferida para uma nova árvore em $F_{posterior}$. Então, $v_x$ deve ter uma posição em $F_{posterior}$ que é diferente de sua posição em $F_{anterior}$. Com o objetivo de armazenar essa mudança, insere-se uma nova coluna na matriz $\Pi_{v_x}$ com os valores de sua nova posição. A matriz alterada resulta em:
+
+$ \Pi_x = \left[
+\begin{array}{ccccc}
+0 & \ldots & anterior & \ldots & posterior \\
+t_0 & \ldots & t_{anterior} & \ldots & t_{posterior} \\
+i_0 & \ldots & i_{anterior} & \ldots & i_{posterior} \\
+\end{array}
+\right].$
+
+A atualização de colunas deve ser realizada pelo menos para os nós da subárvore podada. No pior caso, todos os nós de $T_{origem}$ e $T_{destino}$ precisam ter suas matrizes atualizadas.
+
+Na primeira linha de $\Pi_{v_x}$ é armazenado um identificador da floresta, que teve o nó $v_x$ alterado para uma nova posição. O último predecessor $F_{anterior}$ de $F_{posterior}$ pode ser determinado a partir de $\pi$ (vetor que armazena a relação de ancestralidade \cite{Delbem2004}.
+
+Para localizar a posição de um nós $v_x$ em $F_i$, primeiramente busca-se em $\Pi_{v_x}$, se $F_i$ existe; caso contrário localiza-se em $\pi$, o predecessor de $F_i$ chamado de $F_k$, com $k<i$ e novamente busca-se em $\Pi_{v_x}$. Se a busca novamente retorna um valor nulo, o processo recomeça buscando do predecessor de $F_k$ até que seja encontrada uma coluna para $v_x$ em alguma floresta. A busca em $\Pi_{v_x}$ pode ser efetuada usando um método de busca para conjunto de dados ordenados como, por exemplo, a busca binária, pois as colunas são inseridas de forma ordenada pelo identificador da floresta.
+
+
+Para decodificar uma floresta geradora \textit{F} representada na RNP é necessário aplicar o Algoritmo \ref{alg:decode} a RNP de cada uma de suas árvores.
+
+
+
+\begin{algorithm}[h]
+\caption{Decodificação da RNP.}
+%\scriptsize{
+
+//Seja $T_x$ a RNP a ser decodificada (entrada)
+
+//Seja $|T_x|$ o tamanho da RNP $T_x$
+
+//Sejam $V(T)$ e $E(T)$ os conjuntos de nós e arestas que definem a árvore codificada (saída)
+
+//Seja $raizes$ um \emph{array} de tamanho $|T_x|$ que armazena as raízes de subárvores
+
+(1) $V(T)$ = $\emptyset$
+
+(2) $E(T)$ = $\emptyset$
+
+(3) Se $|T_x|>0$
+
+\hspace{0.5cm} (4) Inclua nó $v_i$ em $V(T)$
+
+(5) $raizes_1 = v_1$
+
+(6) $i = 2$ //(segunda posição da RNP $T_x$)
+
+(7) Enquanto $i < |N|$
+
+\hspace{0.5cm} (8) Incluí o nó $v_i$ em $V(T)$
+
+\hspace{0.5cm} 9. $raizes_{de_i} = v_i$
+
+\hspace{0.5cm}10. Incluí a aresta $(raizes_{de_i-1},v_i)$ em $E(T)$
+
+\hspace{0.5cm}11. $i= i+1$
+
+\label{alg:decode}
+%}
+\end{algorithm}
+
+

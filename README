@@ -1,0 +1,43 @@
+To compile:
+$ make
+
+To run:
+$ bin/aemt data/phase_a.mif data/phase_b.mif data/phase_c.mif
+
+
+
+This is the C version of the Evolutionary Algorithm that I created in my Master
+Degree. It is intended to be near to hardware since it also has a version in 
+VHDL. The code is simple but the reasons for it are better explained in my 
+dissertation or in some of articles that we publish. 
+
+The original idea of the algorithm come from my professor, but I did many 
+modifications to improve performance and simplify the conversion to VHDL and 
+big changes in the original idea. 
+
+I wrote all this code, and since I am the only one intented to use it there are
+few comments, less than usual in my production code.
+
+This version I tested on linux, but it should work on windows to.
+
+My dissertation (in portuguese):
+http://www.teses.usp.br/teses/disponiveis/55/55134/tde-14012014-105606/pt-br.php
+
+Some articles:
+● COURY, D. V. ; DELBEM, A. C. B. ; CARVALHO, J. R. ; OLESKOVICZ, M. ; SIMÕES, E. V. ;
+ BARBOSA, D. . A ; SILVA, T. V.​ Frequency estimation using a genetic algorithm with
+ regularization implemented in FPGAs​ . IEEE Transactions on Smart Grid, 2012, 
+ p. 1352--1361.
+● COURY, D. V. ; OLESKOVICZ, M. ; DELBEM, A. C. B. ; SIMÕES, E. V. ; SILVA, T. V. ;
+ CARVALHO, J. R. ; BARBOSA, D. . A  ​ Genetic Based Algorithm for Frequency Relaying
+ Using FPGAs​ . In: IEEE PES General Meeting, 2009, Calgary. IEEE PES General Meeting,2009.
+ p. 1­8.   
+● COURY, D. V. ; OLESKOVICZ, M. ; DELBEM, A. C. B. ; SIMÕES, E. V. ; SILVA, T. V. ;
+ CARVALHO, J. R. ; BARBOSA, D. .​ Frequency Relaying based on Genetic Algorithm Using
+ FPGAs​ . In: XV International Conference on Intelligent System Application to Power Systems,
+ 2009, Curitiba. XV International Conference on  Intelligent System Application to Power Systems, 
+ 2009. p. s/p.  
+● SOUZA, S. A. ; OLESKOVICZ, M. ;COURY,D.V.;SILVA,T.V.;DELBEM,A.C.B.;SIMÔES,E.
+ V. . ​ FPGA ­ Implementation of genetic algorithms for frequency estimation in power 
+ systems​ . In:IEEEPower&EnergySociety2008GeneralMeeting,2008,Pittsburgh,Pennsylvania 
+ ­ USA. Proceedings of the IEEE General Meeting, 2008. p. 1­6. 

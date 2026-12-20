@@ -1,0 +1,32 @@
+# Build outputs (keep empty directories for Makefile)
+bin/*
+!bin/.gitkeep
+obj/*
+!obj/.gitkeep
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.lof
+*.log
+*.lot
+*.out
+*.toc
+*.synctex.gz
+*.pdfsync
+*.bak
+
+# OS & Office temporary files
+~$*
+Thumbs.db
+.DS_Store
+
+# Third-party works, publisher PDFs, and internal review drafts (kept locally only)
+references/
+papers/2012-ieee-smart-grid/06203393_IEEE_Trans_Smart_Grid_2012.pdf
+papers/2012-ieee-smart-grid/FPGA_IEEETransSmartGrids_R04.docx
+ic-fapesp/bolsa-1-2006-2007/relatorio-parcial-2007.odt
+ic-fapesp/bolsa-2-2007-2008/relatorio-parcial-2008.odt
+papers/2008-2009-reconfig/*.doc
+papers/2008-2009-reconfig/*.docx
