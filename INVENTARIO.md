@@ -2,7 +2,7 @@
 
 Repositório público organizado consolidando o código-fonte, dissertação, apresentações, artigos e relatórios de Iniciação Científica do mestrado (2006–2014).
 
-- **Arquivos versionados no Git (excluindo este índice):** 396 arquivos, 84.51 MB
+- **Arquivos versionados no Git (excluindo este índice):** 397 arquivos, 84.52 MB
 - **Build preservado:** `Makefile`, `README`, `src/`, `bin/`, `obj/` e `data/phase_{a,b,c}.mif` permaneceram intactos.
 
 ## Estrutura Versionada
@@ -16,7 +16,8 @@ Repositório público organizado consolidando o código-fonte, dissertação, ap
 | `Makefile` | 1 | 0.00 | Arquivo de build do `aemt` (`make`). |
 | `obj/` | 1 | 0.00 | Diretório de saída dos objetos compilados (`obj/*.o`), mantido via `.gitkeep`. |
 | `papers/` | 84 | 26.78 | Artigos organizados por evento/periódico: `2007-iecon/`, `2008-2009-reconfig/`, `2012-ieee-smart-grid/`, `2012-wtd/` e `2013-ieee-multiobjective/`. |
-| `README` | 1 | 0.00 | Documentação original do código em C. |
+| `README` | 1 | 0.00 | Documentação original do código em C (preservada intacta). |
+| `README.md` | 1 | 0.01 | Visão geral detalhada do repositório, algoritmo `aemt`, compilação, dissertação e publicações. |
 | `scripts/` | 20 | 0.03 | Scripts auxiliares: `gnuplot/`, `run-aemt.sh` e `geramif.c`. |
 | `src/` | 6 | 0.01 | Código-fonte C do algoritmo evolutivo (`aemt`), preservado para compilação com `make`. |
 | `thesis/` | 195 | 12.57 | Dissertação revisada de nov/2013 (`dissertaçãoTVS.pdf`), fonte LaTeX limpa (`latex/`), qualificação (`qualificacao/`) e defesa (`defesa/`). |
