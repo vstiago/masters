@@ -1,0 +1,27 @@
+# Evolutionary Algorithms for Frequency & Phase Estimation in FPGAs (ICMC-USP)
+
+> Master's degree research archive (2006–2014) by Tiago Vieira da Silva, advised by Prof. Dr. Alexandre Cláudio Botazzo Delbem at ICMC-USP (Universidade de São Paulo, São Carlos, Brazil). Includes fixed-point C and VHDL/FPGA implementations of AEMT (Multi-objective Evolutionary Algorithm with Tables), the revised dissertation PDF, IEEE/ISAP publications, and FAPESP undergraduate research reports.
+
+## Pages
+- [Portuguese Archive Page (PT-BR)](https://vstiago.github.io/masters/): Main reference page in Portuguese.
+- [English Archive Page (EN)](https://vstiago.github.io/masters/en/): Static English version of the archive page.
+- [GitHub Repository](https://github.com/vstiago/masters): Full source code (`src/`, `vhdl/`, `data/`, `scripts/`) and archived academic materials.
+- [Sitemap](https://vstiago.github.io/masters/sitemap.xml): XML sitemap with `hreflang` alternates.
+
+## Dissertation
+- Title: *Algoritmos evolutivos como estimadores de frequência e fase de sinais elétricos: métodos multiobjetivos e paralelização em FPGAs* (ICMC-USP, 2013)
+- [Revised Dissertation PDF (Nov 2013)](https://github.com/vstiago/masters/blob/main/thesis/disserta%C3%A7%C3%A3oTVS.pdf)
+- [Official USP Digital Library Record (BDTD-USP)](http://www.teses.usp.br/teses/disponiveis/55/55134/tde-14012014-105606/pt-br.php)
+- [LaTeX Source](https://github.com/vstiago/masters/tree/main/thesis/latex)
+
+## Key Algorithm & Hardware Details (`aemt`)
+- Sliding-window estimation of frequency (55–65 Hz), phase, and amplitude over 16-sample windows at 769.23 Hz.
+- Multi-objective 4-table architecture (Phases A, B, C + aggregate table Σ; 5 individuals per table; 5,000 generations).
+- Physical generator-inertia regularization (`H = 3`) bounding consecutive window frequency transitions.
+- Fixed-point integer & bit-shift arithmetic in C (`src/`) mirroring the VHDL FPGA relay pipeline (`vhdl/`).
+
+## Published Articles (DOIs)
+- Coury et al. (2012), *IEEE Transactions on Smart Grid*, 3(3), 1353–1361 — https://doi.org/10.1109/TSG.2012.2198675
+- Coury et al. (2009), *IEEE PES General Meeting* (Calgary) — https://doi.org/10.1109/PES.2009.5275416
+- Coury et al. (2009), *XV ISAP* (Curitiba) — https://doi.org/10.1109/ISAP.2009.5352830
+- Souza et al. (2008), *IEEE PES General Meeting* (Pittsburgh) — https://doi.org/10.1109/PES.2008.4596275

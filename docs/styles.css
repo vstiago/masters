@@ -182,6 +182,9 @@ pre code {
   letter-spacing: 0.03em;
   padding: 0.34rem 0.6rem;
   cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
@@ -189,13 +192,33 @@ pre code {
   color: var(--ink);
 }
 
-.lang-btn[aria-pressed="true"] {
+.lang-btn[aria-pressed="true"],
+.lang-btn[aria-current="page"] {
   background: var(--accent);
   color: #ffffff;
 }
 
-[data-theme="dark"] .lang-btn[aria-pressed="true"] {
+[data-theme="dark"] .lang-btn[aria-pressed="true"],
+[data-theme="dark"] .lang-btn[aria-current="page"] {
   color: #0e141c;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 0 0 6px 0;
+}
+
+.skip-link:focus {
+  left: 0;
 }
 
 .icon-btn {
@@ -559,6 +582,14 @@ pre code {
   margin-top: 0.35rem;
   font-size: 0.83rem;
   color: var(--ink-muted);
+}
+
+.pub-links {
+  margin-top: 0.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.95rem;
+  font-size: 0.83rem;
 }
 
 /* Repo table */

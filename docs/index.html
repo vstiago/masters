@@ -3,35 +3,227 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>
-      Algoritmos Evolutivos para Estimação de Frequência e Fase em FPGAs — Mestrado ICMC-USP (2006–2014)
-    </title>
+    <title>Algoritmos Evolutivos em FPGAs (AEMT) — Mestrado ICMC-USP</title>
     <meta
       name="description"
-      content="Arquivo de referência da dissertação de mestrado de Tiago Vieira da Silva no ICMC-USP sobre algoritmos evolutivos multiobjetivos (AEMT) e paralelização em FPGAs para estimação de frequência e fase em sistemas elétricos."
+      content="Mestrado de Tiago Vieira da Silva (ICMC-USP): algoritmo evolutivo AEMT em C e VHDL/FPGA para estimação de frequência e fase, PDF, artigos IEEE e FAPESP."
     />
+    <meta name="author" content="Tiago Vieira da Silva" />
+    <meta name="robots" content="index, follow" />
     <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="#faf9f6"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="#111418"
+    />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
     />
+
+    <!-- Canonical & Internationalization -->
+    <link rel="canonical" href="https://vstiago.github.io/masters/" />
+    <link
+      rel="alternate"
+      hreflang="pt-BR"
+      href="https://vstiago.github.io/masters/"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://vstiago.github.io/masters/en/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://vstiago.github.io/masters/"
+    />
+    <link
+      rel="sitemap"
+      type="application/xml"
+      title="Sitemap"
+      href="./sitemap.xml"
+    />
+    <link
+      rel="alternate"
+      type="text/plain"
+      href="./llms.txt"
+      title="LLMs Guide"
+    />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tiago Vieira da Silva — Mestrado ICMC-USP" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta
       property="og:title"
-      content="Algoritmos Evolutivos para Estimação de Frequência e Fase em FPGAs (ICMC-USP)"
+      content="Algoritmos Evolutivos em FPGAs (AEMT) — Mestrado ICMC-USP"
     />
     <meta
       property="og:description"
-      content="Arquivo de referência da dissertação de mestrado (2006–2014): código-fonte C/VHDL, dissertação em PDF, publicações IEEE e iniciação científica FAPESP."
+      content="Dissertação de mestrado (2006–2014): estimador evolutivo AEMT em C e VHDL/FPGA para frequência e fase, dissertação PDF, artigos IEEE e IC FAPESP."
     />
     <meta property="og:url" content="https://vstiago.github.io/masters/" />
-    <link rel="canonical" href="https://vstiago.github.io/masters/" />
+    <meta
+      property="og:image"
+      content="https://vstiago.github.io/masters/og-image.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Algoritmos Evolutivos para Estimação de Frequência e Fase em FPGAs — Mestrado ICMC-USP (2006–2014) por Tiago Vieira da Silva"
+    />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Algoritmos Evolutivos em FPGAs (AEMT) — Mestrado ICMC-USP"
+    />
+    <meta
+      name="twitter:description"
+      content="Dissertação de mestrado (2006–2014): código-fonte C/VHDL (AEMT), dissertação em PDF, publicações IEEE e iniciação científica FAPESP."
+    />
+    <meta
+      name="twitter:image"
+      content="https://vstiago.github.io/masters/og-image.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Algoritmos Evolutivos para Estimação de Frequência e Fase em FPGAs — Mestrado ICMC-USP (2006–2014) por Tiago Vieira da Silva"
+    />
+
+    <!-- Google Scholar / Highwire Press Citation Metadata -->
+    <meta
+      name="citation_title"
+      content="Algoritmos evolutivos como estimadores de frequência e fase de sinais elétricos: métodos multiobjetivos e paralelização em FPGAs"
+    />
+    <meta name="citation_author" content="Silva, Tiago Vieira da" />
+    <meta name="citation_publication_date" content="2013/11" />
+    <meta
+      name="citation_dissertation_institution"
+      content="Instituto de Ciências Matemáticas e de Computação, Universidade de São Paulo (ICMC-USP)"
+    />
+    <meta name="citation_dissertation_name" content="Master's Thesis" />
+    <meta name="citation_language" content="pt-BR" />
+    <meta
+      name="citation_pdf_url"
+      content="https://raw.githubusercontent.com/vstiago/masters/main/thesis/disserta%C3%A7%C3%A3oTVS.pdf"
+    />
+    <meta
+      name="citation_public_url"
+      content="http://www.teses.usp.br/teses/disponiveis/55/55134/tde-14012014-105606/pt-br.php"
+    />
+    <meta
+      name="citation_keywords"
+      content="Algoritmos Evolutivos; AEMT; FPGA; VHDL; Estimação de Frequência; Estimação de Fase; Sistemas Elétricos; Relé de Frequência; Otimização Multiobjetivo"
+    />
+
+    <!-- Icons -->
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://vstiago.github.io/masters/#webpage",
+            "url": "https://vstiago.github.io/masters/",
+            "name": "Algoritmos Evolutivos em FPGAs (AEMT) — Mestrado ICMC-USP",
+            "description": "Mestrado de Tiago Vieira da Silva (ICMC-USP): algoritmo evolutivo AEMT em C e VHDL/FPGA para estimação de frequência e fase, PDF, artigos IEEE e FAPESP.",
+            "inLanguage": "pt-BR",
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://vstiago.github.io/masters/og-image.png",
+              "width": 1200,
+              "height": 630
+            },
+            "author": { "@id": "https://vstiago.github.io/masters/#author" },
+            "mainEntity": { "@id": "https://vstiago.github.io/masters/#thesis" }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://vstiago.github.io/masters/#author",
+            "name": "Tiago Vieira da Silva",
+            "alternateName": "vstiago",
+            "url": "https://vstiago.github.io/",
+            "sameAs": ["https://github.com/vstiago"],
+            "alumniOf": {
+              "@type": "CollegeOrUniversity",
+              "name": "Instituto de Ciências Matemáticas e de Computação, Universidade de São Paulo (ICMC-USP)",
+              "url": "https://www.icmc.usp.br/"
+            }
+          },
+          {
+            "@type": "Thesis",
+            "@id": "https://vstiago.github.io/masters/#thesis",
+            "name": "Algoritmos evolutivos como estimadores de frequência e fase de sinais elétricos: métodos multiobjetivos e paralelização em FPGAs",
+            "alternateName": "Evolutionary Algorithms for Frequency and Phase Estimation of Electrical Signals: Multi-objective Methods and FPGA Parallelization",
+            "author": { "@id": "https://vstiago.github.io/masters/#author" },
+            "contributor": {
+              "@type": "Person",
+              "name": "Alexandre Cláudio Botazzo Delbem"
+            },
+            "inSupportOf": "Mestrado em Ciências de Computação e Matemática Computacional",
+            "sourceOrganization": {
+              "@type": "CollegeOrUniversity",
+              "name": "Instituto de Ciências Matemáticas e de Computação, Universidade de São Paulo (ICMC-USP)",
+              "url": "https://www.icmc.usp.br/"
+            },
+            "datePublished": "2013-09",
+            "dateModified": "2013-11",
+            "inLanguage": "pt-BR",
+            "url": "https://vstiago.github.io/masters/",
+            "sameAs": "http://www.teses.usp.br/teses/disponiveis/55/55134/tde-14012014-105606/pt-br.php",
+            "keywords": [
+              "Algoritmos Evolutivos",
+              "AEMT",
+              "FPGA",
+              "VHDL",
+              "Estimação de Frequência",
+              "Estimação de Fase",
+              "Sistemas Elétricos de Potência",
+              "Relé de Frequência",
+              "Otimização Multiobjetivo"
+            ],
+            "encoding": {
+              "@type": "MediaObject",
+              "contentUrl": "https://raw.githubusercontent.com/vstiago/masters/main/thesis/disserta%C3%A7%C3%A3oTVS.pdf",
+              "encodingFormat": "application/pdf",
+              "name": "dissertaçãoTVS.pdf"
+            }
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "@id": "https://vstiago.github.io/masters/#software",
+            "name": "aemt — Evolutionary Frequency & Phase Estimator (C / VHDL)",
+            "description": "Implementação em C (ponto fixo) e VHDL/FPGA do Algoritmo Evolutivo Multiobjetivo com Tabelas (AEMT) para estimação de frequência e fase em sistemas elétricos trifásicos.",
+            "codeRepository": "https://github.com/vstiago/masters",
+            "programmingLanguage": ["C", "VHDL"],
+            "author": { "@id": "https://vstiago.github.io/masters/#author" }
+          }
+        ]
+      }
+    </script>
+
     <script src="./theme-init.js"></script>
     <link rel="stylesheet" href="./styles.css" />
     <script src="./app.js" defer></script>
   </head>
   <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
     <header class="topbar">
       <div class="topbar-inner">
         <a
@@ -42,36 +234,27 @@
           >vstiago / <strong>masters</strong></a
         >
 
-        <nav
-          class="topbar-nav"
-          aria-label="Navegação principal"
-          data-i18n-aria="navAria"
-        >
-          <a href="#resumo" data-i18n="navAbstract">Resumo</a>
-          <a href="#metodo" data-i18n="navMethod">Método</a>
-          <a href="#documentos" data-i18n="navDocs">Documentos</a>
-          <a href="#publicacoes" data-i18n="navPubs">Publicações</a>
-          <a href="#codigo" data-i18n="navCode">Código</a>
+        <nav class="topbar-nav" aria-label="Navegação principal">
+          <a href="#resumo">Resumo</a>
+          <a href="#metodo">Método</a>
+          <a href="#documentos">Documentos</a>
+          <a href="#publicacoes">Publicações</a>
+          <a href="#codigo">Código</a>
         </nav>
 
         <div class="topbar-controls">
           <div class="lang-switch" role="group" aria-label="Idioma / Language">
-            <button
-              type="button"
+            <a
               class="lang-btn"
-              data-lang-btn="pt"
-              aria-pressed="true"
+              href="./"
+              hreflang="pt-BR"
+              aria-current="page"
             >
               PT
-            </button>
-            <button
-              type="button"
-              class="lang-btn"
-              data-lang-btn="en"
-              aria-pressed="false"
-            >
+            </a>
+            <a class="lang-btn" href="./en/" hreflang="en">
               EN
-            </button>
+            </a>
           </div>
 
           <button
@@ -95,38 +278,32 @@
       </div>
     </header>
 
-    <main class="container">
+    <main id="conteudo" class="container">
       <section class="masthead">
-        <p class="eyebrow" data-i18n="eyebrow">
-          ICMC-USP · São Carlos, Brasil · 2006–2014
-        </p>
-        <h1 data-i18n="title">
+        <p class="eyebrow">ICMC-USP · São Carlos, Brasil · 2006–2014</p>
+        <h1>
           Algoritmos evolutivos como estimadores de frequência e fase de sinais elétricos
         </h1>
-        <p class="subtitle" data-i18n="subtitle">
-          Métodos multiobjetivos e paralelização em FPGAs
-        </p>
+        <p class="subtitle">Métodos multiobjetivos e paralelização em FPGAs</p>
 
         <dl class="meta-grid">
           <div class="meta-item">
-            <dt data-i18n="metaAuthorLabel">Autor</dt>
+            <dt>Autor</dt>
             <dd>Tiago Vieira da Silva</dd>
           </div>
           <div class="meta-item">
-            <dt data-i18n="metaAdvisorLabel">Orientador</dt>
+            <dt>Orientador</dt>
             <dd>Prof. Dr. Alexandre Cláudio Botazzo Delbem</dd>
           </div>
           <div class="meta-item">
-            <dt data-i18n="metaInstitutionLabel">Instituição</dt>
-            <dd data-i18n="metaInstitutionValue">
+            <dt>Instituição</dt>
+            <dd>
               ICMC-USP — Instituto de Ciências Matemáticas e de Computação
             </dd>
           </div>
           <div class="meta-item">
-            <dt data-i18n="metaDefenseLabel">Defesa</dt>
-            <dd data-i18n="metaDefenseValue">
-              Setembro de 2013 (versão revisada: nov. 2013)
-            </dd>
+            <dt>Defesa</dt>
+            <dd>Setembro de 2013 (versão revisada: nov. 2013)</dd>
           </div>
         </dl>
 
@@ -136,7 +313,6 @@
             href="https://github.com/vstiago/masters/blob/main/thesis/disserta%C3%A7%C3%A3oTVS.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            data-i18n="linkThesisPdf"
             >Dissertação (PDF)</a
           >
           <a
@@ -144,7 +320,6 @@
             href="http://www.teses.usp.br/teses/disponiveis/55/55134/tde-14012014-105606/pt-br.php"
             target="_blank"
             rel="noopener noreferrer"
-            data-i18n="linkUspRecord"
             >Registro oficial (BDTD-USP)</a
           >
           <a
@@ -152,45 +327,44 @@
             href="https://github.com/vstiago/masters"
             target="_blank"
             rel="noopener noreferrer"
-            data-i18n="linkGithub"
             >Repositório no GitHub</a
           >
         </div>
 
-        <p class="archive-note" data-i18n="archiveNote">
+        <p class="archive-note">
           Nota de arquivo: esta página serve apenas como referência histórica e catálogo de acesso à dissertação de mestrado, ao código-fonte (C e VHDL), aos artigos e aos relatórios de Iniciação Científica (FAPESP) desenvolvidos entre 2006 e 2014.
         </p>
       </section>
 
       <section id="resumo" class="section">
-        <h2 data-i18n="abstractHeading">Resumo</h2>
-        <p class="abstract-text" data-i18n="abstractText">
+        <h2>Resumo</h2>
+        <p class="abstract-text">
           Este trabalho propõe o desenvolvimento de Algoritmos Evolutivos (AEs) para estimação dos parâmetros que modelam sinais elétricos (frequência, fase e amplitude) em tempo real. A abordagem proposta busca robustez a ruídos e harmônicos em sinais distorcidos, como os causados por faltas na rede elétrica. Enquanto AEs implementados em software não atingem respostas em tempo real para aplicações como relé de frequência ou Unidade de Medição Fasorial (PMU), o desenvolvimento em FPGA permite paralelizar o cálculo da estimação em hardware. Além disso, demonstra-se que AEs multiobjetivos conseguem extrair informações não evidentes das três fases do sistema e estimar os parâmetros adequadamente mesmo quando as estimativas individuais por fase divergem entre si. Os resultados experimentais indicam superioridade do método proposto em relação ao estimador baseado em transformada de Fourier para determinação de frequência e fase.
         </p>
       </section>
 
       <section id="metodo" class="section">
-        <h2 data-i18n="methodHeading">Visão Técnica e Figuras</h2>
-        <p data-i18n="methodIntro">
+        <h2>Visão Técnica e Figuras</h2>
+        <p>
           A pesquisa combinou duas frentes complementares: a formulação de um algoritmo evolutivo multiobjetivo com tabelas (AEMT) para análise trifásica e a tradução do estimador para lógica digital em ponto fixo visando execução paralela em FPGA.
         </p>
 
         <div class="pillars">
           <article class="pillar-card">
-            <h3 data-i18n="pillar1Title">Janela deslizante e inércia</h3>
-            <p data-i18n="pillar1Text">
+            <h3>Janela deslizante e inércia</h3>
+            <p>
               Estima frequência (55–65 Hz), fase e amplitude sobre janelas consecutivas de 16 amostras (769,23 Hz), com regularização baseada na inércia física de geradores (H = 3) para limitar saltos entre janelas.
             </p>
           </article>
           <article class="pillar-card">
-            <h3 data-i18n="pillar2Title">AEMT trifásico (4 tabelas)</h3>
-            <p data-i18n="pillar2Text">
+            <h3>AEMT trifásico (4 tabelas)</h3>
+            <p>
               Avalia quatro populações simultâneas — Fases A, B, C e uma tabela agregada (Σ) — com 5 indivíduos por tabela ao longo de 5.000 gerações, preservando consenso mesmo sob faltas assimétricas.
             </p>
           </article>
           <article class="pillar-card">
-            <h3 data-i18n="pillar3Title">Ponto fixo e hardware FPGA</h3>
-            <p data-i18n="pillar3Text">
+            <h3>Ponto fixo e hardware FPGA</h3>
+            <p>
               A implementação em C (aemt) utiliza aritmética inteira e deslocamento de bits (P_FREQ = 30, P_AMPL = 16, P_FASE = 16), espelhando o circuito em VHDL (DataInput → Relé → Send80bits).
             </p>
           </article>
@@ -202,10 +376,13 @@
               <img
                 src="./assets/janela_deslizante.png"
                 alt="Janela deslizante aplicada a amostras discretas de sinal senoidal"
-                data-i18n-alt="fig1Alt"
+                width="1135"
+                height="609"
+                loading="lazy"
+                decoding="async"
               />
             </button>
-            <figcaption data-i18n="fig1Caption">
+            <figcaption>
               Fig. 1 — Janela deslizante aplicada às amostras discretas de tensão para estimação contínua dos parâmetros do sinal.
             </figcaption>
           </figure>
@@ -215,10 +392,13 @@
               <img
                 src="./assets/fluxo_aemt.png"
                 alt="Fluxo do Algoritmo Evolutivo Multiobjetivo com Tabelas (AEMT)"
-                data-i18n-alt="fig2Alt"
+                width="724"
+                height="534"
+                loading="lazy"
+                decoding="async"
               />
             </button>
-            <figcaption data-i18n="fig2Caption">
+            <figcaption>
               Fig. 2 — Fluxo evolutivo do AEMT com quatro populações (Fases A, B, C e agregada Σ) nas etapas de seleção, cruzamento/mutação e avaliação.
             </figcaption>
           </figure>
@@ -228,10 +408,13 @@
               <img
                 src="./assets/rele_scheme.png"
                 alt="Diagrama de blocos do relé de frequência em FPGA"
-                data-i18n-alt="fig3Alt"
+                width="1200"
+                height="1100"
+                loading="lazy"
+                decoding="async"
               />
             </button>
-            <figcaption data-i18n="fig3Caption">
+            <figcaption>
               Fig. 3 — Arquitetura em blocos do relé de frequência implementado em FPGA (DataInput, núcleo Relé e transmissão serial Send80bits).
             </figcaption>
           </figure>
@@ -241,10 +424,13 @@
               <img
                 src="./assets/comparacao_rele_comercial.png"
                 alt="Comparação de estimação de frequência entre ATP, AG-FPGA e relé comercial"
-                data-i18n-alt="fig4Alt"
+                width="613"
+                height="484"
+                loading="lazy"
+                decoding="async"
               />
             </button>
-            <figcaption data-i18n="fig4Caption">
+            <figcaption>
               Fig. 4 — Comparação de estimação de frequência entre referência ATP, AG-FPGA e relé comercial, com faixa de erro de 0,2%.
             </figcaption>
           </figure>
@@ -252,17 +438,15 @@
       </section>
 
       <section id="documentos" class="section">
-        <h2 data-i18n="docsHeading">Dissertação, Defesa e Iniciação Científica</h2>
+        <h2>Dissertação, Defesa e Iniciação Científica</h2>
 
         <ul class="doc-list">
           <li class="doc-item">
             <div class="doc-header">
-              <span class="doc-title" data-i18n="docThesisTitle"
-                >Dissertação de Mestrado (versão revisada)</span
-              >
+              <span class="doc-title">Dissertação de Mestrado (versão revisada)</span>
               <span class="doc-year">2013</span>
             </div>
-            <p class="doc-desc" data-i18n="docThesisDesc">
+            <p class="doc-desc">
               Texto completo revisado em novembro de 2013, acompanhado do código-fonte LaTeX limpo e das figuras originais.
             </p>
             <div class="doc-links">
@@ -270,21 +454,18 @@
                 href="https://github.com/vstiago/masters/blob/main/thesis/disserta%C3%A7%C3%A3oTVS.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-i18n="docThesisLinkPdf"
                 >PDF da dissertação</a
               >
               <a
                 href="https://github.com/vstiago/masters/tree/main/thesis/latex"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-i18n="docThesisLinkLatex"
                 >Fonte LaTeX</a
               >
               <a
                 href="http://www.teses.usp.br/teses/disponiveis/55/55134/tde-14012014-105606/pt-br.php"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-i18n="docThesisLinkUsp"
                 >BDTD-USP</a
               >
             </div>
@@ -292,12 +473,10 @@
 
           <li class="doc-item">
             <div class="doc-header">
-              <span class="doc-title" data-i18n="docDefenseTitle"
-                >Apresentação de Defesa</span
-              >
+              <span class="doc-title">Apresentação de Defesa</span>
               <span class="doc-year">2013</span>
             </div>
-            <p class="doc-desc" data-i18n="docDefenseDesc">
+            <p class="doc-desc">
               Slides utilizados na defesa (setembro de 2013), resumo e animações GIF ilustrando a evolução das gerações.
             </p>
             <div class="doc-links">
@@ -305,21 +484,18 @@
                 href="https://github.com/vstiago/masters/tree/main/thesis/defesa"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-i18n="docDefenseLinkDir"
                 >Pasta thesis/defesa/</a
               >
               <a
                 href="https://github.com/vstiago/masters/blob/main/thesis/defesa/defesa_tvs.odp"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-i18n="docDefenseLinkSlides"
                 >Slides (defesa_tvs.odp)</a
               >
               <a
                 href="https://github.com/vstiago/masters/tree/main/thesis/defesa/exemplo"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-i18n="docDefenseLinkAnim"
                 >Animações (exemplo/)</a
               >
             </div>
@@ -327,12 +503,10 @@
 
           <li class="doc-item">
             <div class="doc-header">
-              <span class="doc-title" data-i18n="docQualTitle"
-                >Exame de Qualificação</span
-              >
+              <span class="doc-title">Exame de Qualificação</span>
               <span class="doc-year">2010–2011</span>
             </div>
-            <p class="doc-desc" data-i18n="docQualDesc">
+            <p class="doc-desc">
               Plano de pesquisa, texto de qualificação e apresentação de slides.
             </p>
             <div class="doc-links">
@@ -340,21 +514,18 @@
                 href="https://github.com/vstiago/masters/blob/main/thesis/qualificacao/Qualifica%C3%A7%C3%A3oTVS.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-i18n="docQualLinkPdf"
                 >Texto (QualificaçãoTVS.pdf)</a
               >
               <a
                 href="https://github.com/vstiago/masters/blob/main/thesis/qualificacao/plano-de-pesquisa-vs.tiago.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-i18n="docQualLinkPlan"
                 >Plano de pesquisa (PDF)</a
               >
               <a
                 href="https://github.com/vstiago/masters/tree/main/thesis/qualificacao"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-i18n="docQualLinkDir"
                 >Pasta thesis/qualificacao/</a
               >
             </div>
@@ -362,12 +533,10 @@
 
           <li class="doc-item">
             <div class="doc-header">
-              <span class="doc-title" data-i18n="docIcTitle"
-                >Iniciação Científica — FAPESP e SIICUSP</span
-              >
+              <span class="doc-title">Iniciação Científica — FAPESP e SIICUSP</span>
               <span class="doc-year">2006–2008</span>
             </div>
-            <p class="doc-desc" data-i18n="docIcDesc">
+            <p class="doc-desc">
               Trabalhos de graduação que deram origem à implementação em FPGA e aos algoritmos evolutivos para relés de frequência (processos FAPESP 2006/04290-0 e 2007/05578-0).
             </p>
             <div class="doc-links">
@@ -375,21 +544,18 @@
                 href="https://github.com/vstiago/masters/tree/main/ic-fapesp/bolsa-1-2006-2007"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-i18n="docIcLinkB1"
                 >Bolsa 1 (2006–2007)</a
               >
               <a
                 href="https://github.com/vstiago/masters/tree/main/ic-fapesp/bolsa-2-2007-2008"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-i18n="docIcLinkB2"
                 >Bolsa 2 (2007–2008)</a
               >
               <a
                 href="https://github.com/vstiago/masters/tree/main/ic-fapesp/siicusp-e-apresentacoes"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-i18n="docIcLinkSiicusp"
                 >SIICUSP e apresentações</a
               >
             </div>
@@ -398,9 +564,9 @@
       </section>
 
       <section id="publicacoes" class="section">
-        <h2 data-i18n="pubsHeading">Publicações</h2>
+        <h2>Publicações</h2>
 
-        <h3 data-i18n="pubsPublishedSub">Artigos publicados (IEEE / ISAP)</h3>
+        <h3>Artigos publicados (IEEE / ISAP)</h3>
         <ul class="pub-list">
           <li class="pub-item">
             <span class="pub-authors"
@@ -412,10 +578,25 @@
               implemented in FPGAs.</span
             >
             <span class="pub-venue"
-              >IEEE Transactions on Smart Grid, 2012, pp. 1352–1361.</span
+              >IEEE Transactions on Smart Grid, vol. 3, no. 3, 2012, pp.
+              1353–1361.</span
             >
-            <div class="pub-note" data-i18n="pub1Note">
-              Por política de copyright da IEEE, o PDF final da editora não está versionado no repositório (disponível no IEEE Xplore, documento 06203393).
+            <div class="pub-links">
+              <a
+                href="https://doi.org/10.1109/TSG.2012.2198675"
+                target="_blank"
+                rel="noopener noreferrer"
+                >DOI: 10.1109/TSG.2012.2198675</a
+              >
+              <a
+                href="https://ieeexplore.ieee.org/document/6203393"
+                target="_blank"
+                rel="noopener noreferrer"
+                >IEEE Xplore</a
+              >
+            </div>
+            <div class="pub-note">
+              Por política de copyright da IEEE, o PDF final da editora não está versionado no repositório.
             </div>
           </li>
 
@@ -430,6 +611,14 @@
             <span class="pub-venue"
               >IEEE PES General Meeting, Calgary, 2009, pp. 1–8.</span
             >
+            <div class="pub-links">
+              <a
+                href="https://doi.org/10.1109/PES.2009.5275416"
+                target="_blank"
+                rel="noopener noreferrer"
+                >DOI: 10.1109/PES.2009.5275416</a
+              >
+            </div>
           </li>
 
           <li class="pub-item">
@@ -442,8 +631,16 @@
             >
             <span class="pub-venue"
               >XV International Conference on Intelligent System Application to
-              Power Systems (ISAP), Curitiba, 2009.</span
+              Power Systems (ISAP), Curitiba, 2009, pp. 1–7.</span
             >
+            <div class="pub-links">
+              <a
+                href="https://doi.org/10.1109/ISAP.2009.5352830"
+                target="_blank"
+                rel="noopener noreferrer"
+                >DOI: 10.1109/ISAP.2009.5352830</a
+              >
+            </div>
           </li>
 
           <li class="pub-item">
@@ -459,12 +656,18 @@
               >IEEE Power &amp; Energy Society General Meeting, Pittsburgh, PA,
               USA, 2008, pp. 1–6.</span
             >
+            <div class="pub-links">
+              <a
+                href="https://doi.org/10.1109/PES.2008.4596275"
+                target="_blank"
+                rel="noopener noreferrer"
+                >DOI: 10.1109/PES.2008.4596275</a
+              >
+            </div>
           </li>
         </ul>
 
-        <h3 data-i18n="pubsArchivedSub">
-          Manuscritos e materiais arquivados em papers/
-        </h3>
+        <h3>Manuscritos e materiais arquivados em papers/</h3>
         <ul class="pub-list">
           <li class="pub-item">
             <a
@@ -473,7 +676,7 @@
               rel="noopener noreferrer"
               ><code>papers/2007-iecon/</code></a
             >
-            — <span data-i18n="archived1">Artigo IECON 2007 e documento descritivo FPGA/AG.</span>
+            — Artigo IECON 2007 e documento descritivo FPGA/AG.
           </li>
           <li class="pub-item">
             <a
@@ -482,7 +685,7 @@
               rel="noopener noreferrer"
               ><code>papers/2008-2009-reconfig/</code></a
             >
-            — <span data-i18n="archived2">Artigo ReConFig 2008/2009 (PDF em inglês).</span>
+            — Artigo ReConFig 2008/2009 (PDF em inglês).
           </li>
           <li class="pub-item">
             <a
@@ -491,10 +694,7 @@
               rel="noopener noreferrer"
               ><code>papers/2012-wtd/</code></a
             >
-            —
-            <span data-i18n="archived3"
-              >Workshop de Teses e Dissertações do ICMC (WTD 2012) — paperTVS.pdf.</span
-            >
+            — Workshop de Teses e Dissertações do ICMC (WTD 2012) — paperTVS.pdf.
           </li>
           <li class="pub-item">
             <a
@@ -503,24 +703,19 @@
               rel="noopener noreferrer"
               ><code>papers/2013-ieee-multiobjective/</code></a
             >
-            —
-            <span data-i18n="archived4"
-              >Submissão multiobjetiva (SilvaTV_IEEE2013.pdf), fontes LaTeX e planilha comparativa.</span
-            >
+            — Submissão multiobjetiva (SilvaTV_IEEE2013.pdf), fontes LaTeX e planilha comparativa.
           </li>
         </ul>
       </section>
 
       <section id="codigo" class="section">
-        <h2 data-i18n="codeHeading">Código-Fonte e Estrutura do Repositório</h2>
-        <p data-i18n="codeIntro">
+        <h2>Código-Fonte e Estrutura do Repositório</h2>
+        <p>
           O estimador em C (aemt) foi originalmente desenvolvido e testado em Linux e continua compilável via Make com os arquivos de entrada trifásicos preservados em data/.
         </p>
 
         <div class="code-header">
-          <span class="code-label" data-i18n="buildLabel"
-            >Compilação e execução (C)</span
-          >
+          <span class="code-label">Compilação e execução (C)</span>
         </div>
         <pre><code>make
 ./bin/aemt data/phase_a.mif data/phase_b.mif data/phase_c.mif</code></pre>
@@ -529,8 +724,8 @@
           <table>
             <thead>
               <tr>
-                <th data-i18n="tablePath">Caminho</th>
-                <th data-i18n="tableDesc">Conteúdo</th>
+                <th>Caminho</th>
+                <th>Conteúdo</th>
               </tr>
             </thead>
             <tbody>
@@ -543,7 +738,7 @@
                     >src/</a
                   >
                 </td>
-                <td data-i18n="rowSrc">
+                <td>
                   Código-fonte C do estimador evolutivo AEMT (main.c, ga.c, data.c, definitions.h).
                 </td>
               </tr>
@@ -556,7 +751,7 @@
                     >vhdl/</a
                   >
                 </td>
-                <td data-i18n="rowVhdl">
+                <td>
                   Implementações VHDL/FPGA do relé de frequência (rele.vhdl, rele_2011.vhdl, projetos Quartus).
                 </td>
               </tr>
@@ -569,7 +764,7 @@
                     >data/</a
                   >
                 </td>
-                <td data-i18n="rowData">
+                <td>
                   Formas de onda trifásicas (.mif), casos AGDMO, gráficos de resultado e simulações de 2014.
                 </td>
               </tr>
@@ -582,7 +777,7 @@
                     >scripts/</a
                   >
                 </td>
-                <td data-i18n="rowScripts">
+                <td>
                   Utilitário geramif.c, script de execução run-aemt.sh e scripts Gnuplot.
                 </td>
               </tr>
@@ -595,7 +790,7 @@
                     >thesis/</a
                   >
                 </td>
-                <td data-i18n="rowThesis">
+                <td>
                   Dissertação em PDF, fontes LaTeX, qualificação e slides/animações da defesa.
                 </td>
               </tr>
@@ -608,7 +803,7 @@
                     >papers/</a
                   >
                 </td>
-                <td data-i18n="rowPapers">
+                <td>
                   Artigos, manuscritos, figuras e fontes organizados por evento/periódico (2007–2013).
                 </td>
               </tr>
@@ -621,7 +816,7 @@
                     >ic-fapesp/</a
                   >
                 </td>
-                <td data-i18n="rowIc">
+                <td>
                   Propostas e relatórios FAPESP (2006–2008), pôsteres e resumos do SIICUSP.
                 </td>
               </tr>
@@ -632,12 +827,13 @@
 
       <section id="citacao" class="section">
         <div class="code-header">
-          <h2 data-i18n="citeHeading">Referência Bibliográfica (BibTeX)</h2>
+          <h2>Referência Bibliográfica (BibTeX)</h2>
           <button
             type="button"
             id="copy-bibtex"
             class="copy-btn"
-            data-i18n="copyBtn"
+            data-label-copy="Copiar"
+            data-label-copied="Copiado"
           >
             Copiar
           </button>
@@ -653,29 +849,24 @@
       </section>
 
       <footer class="site-footer">
-        <span data-i18n="footerLeft"
-          >Tiago Vieira da Silva · Arquivo de Mestrado (ICMC-USP, 2006–2014)</span
-        >
+        <span>Tiago Vieira da Silva · Arquivo de Mestrado (ICMC-USP, 2006–2014)</span>
         <div class="footer-links">
           <a
             href="https://github.com/vstiago/masters"
             target="_blank"
             rel="noopener noreferrer"
-            data-i18n="footerRepo"
             >Repositório GitHub</a
           >
           <a
             href="https://github.com/vstiago/masters/blob/main/INVENTARIO.md"
             target="_blank"
             rel="noopener noreferrer"
-            data-i18n="footerInventory"
             >Inventário</a
           >
           <a
             href="https://vstiago.github.io/"
             target="_blank"
             rel="noopener noreferrer"
-            data-i18n="footerPortal"
             >vstiago.github.io</a
           >
         </div>
@@ -686,12 +877,7 @@
       <div class="lightbox-inner">
         <div class="lightbox-bar">
           <p id="lightbox-caption" class="lightbox-caption"></p>
-          <button
-            type="button"
-            id="lightbox-close"
-            class="lightbox-close"
-            data-i18n="lightboxClose"
-          >
+          <button type="button" id="lightbox-close" class="lightbox-close">
             Fechar
           </button>
         </div>

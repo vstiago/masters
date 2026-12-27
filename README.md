@@ -4,6 +4,7 @@ Archive of my Master's degree research at **ICMC-USP** (Instituto de Ciências M
 
 - **Author:** Tiago Vieira da Silva
 - **Advisor:** Prof. Dr. Alexandre Cláudio Botazzo Delbem
+- **Archive Page (GitHub Pages):** [Português](https://vstiago.github.io/masters/) · [English](https://vstiago.github.io/masters/en/)
 - **Dissertation (official USP record):** [Biblioteca Digital de Teses e Dissertações — USP](http://www.teses.usp.br/teses/disponiveis/55/55134/tde-14012014-105606/pt-br.php)
 - **Original plain-text notes:** The original [README](README) is preserved untouched.
 
@@ -87,10 +88,10 @@ make clean
 
 ### Published IEEE Articles
 
-- **COURY, D. V.; DELBEM, A. C. B.; CARVALHO, J. R.; OLESKOVICZ, M.; SIMÕES, E. V.; BARBOSA, D. A.; SILVA, T. V.** *Frequency estimation using a genetic algorithm with regularization implemented in FPGAs.* IEEE Transactions on Smart Grid, 2012, pp. 1352–1361. (See [`papers/2012-ieee-smart-grid/README.md`](papers/2012-ieee-smart-grid/README.md).)
-- **COURY, D. V.; OLESKOVICZ, M.; DELBEM, A. C. B.; SIMÕES, E. V.; SILVA, T. V.; CARVALHO, J. R.; BARBOSA, D.** *Genetic Based Algorithm for Frequency Relaying Using FPGAs.* In: IEEE PES General Meeting, Calgary, 2009, pp. 1–8.
-- **COURY, D. V.; OLESKOVICZ, M.; DELBEM, A. C. B.; SIMÕES, E. V.; SILVA, T. V.; CARVALHO, J. R.; BARBOSA, D.** *Frequency Relaying based on Genetic Algorithm Using FPGAs.* In: XV International Conference on Intelligent System Application to Power Systems (ISAP), Curitiba, 2009.
-- **SOUZA, S. A.; OLESKOVICZ, M.; COURY, D. V.; SILVA, T. V.; DELBEM, A. C. B.; SIMÕES, E. V.** *FPGA – Implementation of genetic algorithms for frequency estimation in power systems.* In: IEEE Power & Energy Society General Meeting, Pittsburgh, PA, USA, 2008, pp. 1–6.
+- **COURY, D. V.; DELBEM, A. C. B.; CARVALHO, J. R.; OLESKOVICZ, M.; SIMÕES, E. V.; BARBOSA, D. A.; SILVA, T. V.** *Frequency estimation using a genetic algorithm with regularization implemented in FPGAs.* IEEE Transactions on Smart Grid, vol. 3, no. 3, 2012, pp. 1353–1361. DOI: [10.1109/TSG.2012.2198675](https://doi.org/10.1109/TSG.2012.2198675) (See [`papers/2012-ieee-smart-grid/README.md`](papers/2012-ieee-smart-grid/README.md).)
+- **COURY, D. V.; OLESKOVICZ, M.; DELBEM, A. C. B.; SIMÕES, E. V.; SILVA, T. V.; CARVALHO, J. R.; BARBOSA, D.** *Genetic Based Algorithm for Frequency Relaying Using FPGAs.* In: IEEE PES General Meeting, Calgary, 2009, pp. 1–8. DOI: [10.1109/PES.2009.5275416](https://doi.org/10.1109/PES.2009.5275416)
+- **COURY, D. V.; OLESKOVICZ, M.; DELBEM, A. C. B.; SIMÕES, E. V.; SILVA, T. V.; CARVALHO, J. R.; BARBOSA, D.** *Frequency Relaying based on Genetic Algorithm Using FPGAs.* In: XV International Conference on Intelligent System Application to Power Systems (ISAP), Curitiba, 2009, pp. 1–7. DOI: [10.1109/ISAP.2009.5352830](https://doi.org/10.1109/ISAP.2009.5352830)
+- **SOUZA, S. A.; OLESKOVICZ, M.; COURY, D. V.; SILVA, T. V.; DELBEM, A. C. B.; SIMÕES, E. V.** *FPGA – Implementation of genetic algorithms for frequency estimation in power systems.* In: IEEE Power & Energy Society General Meeting, Pittsburgh, PA, USA, 2008, pp. 1–6. DOI: [10.1109/PES.2008.4596275](https://doi.org/10.1109/PES.2008.4596275)
 
 ### Archived Paper Materials (`papers/`)
 
